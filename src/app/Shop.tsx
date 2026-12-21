@@ -7,7 +7,7 @@ import type { CouponRule } from '@/lib/discount'
 import { hoursText, type Closure, type Week } from '@/lib/schedule'
 import Checkout, { SentScreen, type Sent } from './Checkout'
 import Stage from './Stage'
-import { AddControl, Pod, Stock, Wordmark } from './parts'
+import { AddControl, Pod, Stock } from './parts'
 import { euros, plain, pods, puffs, TASTE_NAMES, tastesOf, tintStyle, type Line, type Point } from './tienda'
 
 const KEY = 'cv-cesta-2'
@@ -156,7 +156,7 @@ export default function Shop({ products, points, phone, week, closures }: { prod
       <header className="top">
         <div className="wrap">
           <a className="brandmark" href="#" aria-label="Costa Vapers, volver arriba" onClick={(e) => (e.preventDefault(), scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }))}>
-            <Wordmark inline />
+            <img src="/titulo.webp" alt="" width={900} height={472} draggable={false} />
           </a>
           <button className={`cart-btn${count ? ' full' : ''}`} onClick={() => setCartOpen(true)} aria-label={count ? `Ver la cesta: ${pods(count)}, ${euros(total)}` : 'Ver la cesta, está vacía'}>
             <svg className="carro" viewBox="0 0 24 24" aria-hidden="true">
