@@ -1,7 +1,7 @@
-/*
- * Costa Vapers · atardecer en la Costa Tropical, sacado del logo.
- * Noche índigo de fondo, sol dorado para precios y acciones, naranja y rosa de ocaso como acento.
- * Los colores solo se definen aquí.
+﻿/*
+ * Costa Vapers Â· atardecer en la Costa Tropical, sacado del logo.
+ * Noche Ã­ndigo de fondo, sol dorado para precios y acciones, naranja y rosa de ocaso como acento.
+ * Los colores solo se definen aquÃ­.
  */
 :root {
   color-scheme: dark;
@@ -25,7 +25,7 @@
   --display: 'Unbounded Variable', 'Unbounded', ui-sans-serif, system-ui, sans-serif;
   --text: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
-/* En la tienda, el fondo, las tarjetas y las líneas salen del paisaje del sabor que se está viendo. */
+/* En la tienda, el fondo, las tarjetas y las lÃ­neas salen del paisaje del sabor que se estÃ¡ viendo. */
 html.tienda {
   --bg: var(--deep); --night: color-mix(in srgb, var(--deep) 72%, #000); --card: color-mix(in srgb, var(--deep) 91%, #fff);
   --card2: color-mix(in srgb, var(--deep) 82%, #fff); --line: color-mix(in srgb, var(--deep) 76%, #fff); --mut: color-mix(in srgb, var(--deep) 28%, #fff);
@@ -47,7 +47,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.05; letter-s
 .mut { color: var(--mut) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
-/* ── Cabecera: la cesta y el logo, arriba a la derecha ── */
+/* â”€â”€ Cabecera: la cesta y el logo, arriba a la derecha â”€â”€ */
 .top { position: sticky; top: 0; z-index: 20; height: 0 }
 .top .wrap { display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 76px }
 .top .wrap { position: relative; pointer-events: none }
@@ -57,7 +57,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.05; letter-s
   background: linear-gradient(180deg, var(--bg) 0 46%, color-mix(in srgb, var(--bg) 82%, transparent) 62%, color-mix(in srgb, var(--bg) 38%, transparent) 81%, transparent);
 }
 .brandmark { display: block; flex: 0 1 auto; margin-right: auto; min-width: 0; line-height: 0; font: 800 clamp(1.2rem, 5.6vw, 1.55rem)/1 var(--display); letter-spacing: -.04em; text-decoration: none; white-space: nowrap; opacity: var(--head, 0); filter: drop-shadow(0 1px 0 #1b0d04) }
-/* El logo pequeño de la barra, al bajar por la página. */
+/* El logo pequeÃ±o de la barra, al bajar por la pÃ¡gina. */
 .brandmark img { width: auto; height: 50px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 8px #0006) }
 @media (min-width: 900px) { .brandmark img { height: 62px } }
 /* Los metales del logo */
@@ -85,7 +85,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.05; letter-s
   background: var(--sun); color: var(--on-gold); font: 800 12px/1 var(--text); display: grid; place-items: center;
 }
 
-/* ── Piezas comunes de la tienda ── */
+/* â”€â”€ Piezas comunes de la tienda â”€â”€ */
 .pod-img { display: block; object-fit: contain; user-select: none; -webkit-user-drag: none }
 .pod-img.own { object-fit: cover; border-radius: 22px }
 .price { font: 800 1.25rem/1 var(--display); color: var(--gold) }
@@ -95,7 +95,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.05; letter-s
 .stock-tag.low::before { background: var(--warn) }
 .stock-tag.out { color: var(--mut) }
 .stock-tag.out::before { background: var(--mut) }
-/* «Añadir», que al tocarlo se convierte en menos y más */
+/* Â«AÃ±adirÂ», que al tocarlo se convierte en menos y mÃ¡s */
 .add {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 46px; border: 0; border-radius: 23px;
   background: var(--ink); color: var(--night); font-weight: 800; transition: transform .2s var(--ease), background .2s;
@@ -106,14 +106,14 @@ button.add:disabled { background: var(--card2); color: var(--mut); cursor: not-a
 .add.on button { width: 46px; height: 100%; border: 0; background: none; font-size: 22px; font-weight: 700; line-height: 1 }
 .add.on button:disabled { opacity: .35; cursor: not-allowed }
 .add.on span { font: 800 1.05rem var(--display) }
-/* En las tarjetas: un + en la esquina de la foto que se abre en menos y más */
+/* En las tarjetas: un + en la esquina de la foto que se abre en menos y mÃ¡s */
 .card { container-type: inline-size }
 .add.mini { position: absolute; z-index: 1; right: 8px; top: calc(116cqw - 54px); width: 46px; height: 46px; font-size: 26px; line-height: 1; box-shadow: 0 6px 18px #0006 }
 .add.mini.on { width: calc(100% - 16px) }
 .add.big { height: 56px; border-radius: 28px; font: 700 1rem var(--display) }
 .add.big.on button { width: 58px }
 
-/* ── La entrada: cada sabor frente a su propia puesta de sol ── */
+/* â”€â”€ La entrada: cada sabor frente a su propia puesta de sol â”€â”€ */
 .stage { --h: var(--horizon, 54%); --x: 50%; position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: max(560px, 100svh); overflow: hidden; background: var(--bg) }
 .stage.none { min-height: 120px }
 .scene, .scene > *, .palm { position: absolute; pointer-events: none }
@@ -135,7 +135,9 @@ button.add:disabled { background: var(--card2); color: var(--mut); cursor: not-a
 .palm.a { left: -34vw; bottom: calc(100% - var(--h) - 3%); height: calc(var(--h) * .86) }
 .palm.b { right: -38vw; bottom: calc(100% - var(--h) - 3%); height: var(--h); scale: -1 1 }
 .palm.c { display: none }
-/* El logo de la tienda, sobre el paisaje. En el móvil, pequeño y arriba a la izquierda, junto a la cesta. */
+/* El logo de la tienda, sobre el paisaje. En el mÃ³vil, pequeÃ±o y arriba a la izquierda, junto a la cesta. */
+/* La portada se funde con la página en vez de cortarse en seco. */
+.stage::before { content: ""; position: absolute; inset: auto 0 0; z-index: 0; height: 24%; pointer-events: none; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 55%, transparent) 45%, var(--bg)) }
 .stage h1 { position: relative; z-index: 2; margin: 0; padding: 10px 0 0 10px; line-height: 0; pointer-events: none }
 .titulo { display: block; width: min(calc(100vw - 216px), 210px); height: auto; filter: drop-shadow(0 6px 16px #0007); user-select: none }
 /* La flecha de bajar: respira despacio, sin botes. */
@@ -147,7 +149,7 @@ button.add:disabled { background: var(--card2); color: var(--mut); cursor: not-a
 .down path { animation: baja 2.6s ease-in-out infinite }
 .down path:last-child { animation-delay: .35s }
 @keyframes baja { 0%, 100% { opacity: .25; transform: translateY(-2px) } 45% { opacity: 1; transform: translateY(3px) } }
-/* Entrada: primero el título, luego los pods y al final el sabor. Una sola vez. */
+/* Entrada: primero el tÃ­tulo, luego los pods y al final el sabor. Una sola vez. */
 html:is(.adulto, .entrando) .stage h1 { animation: asoma 1.1s var(--ease) .15s both }
 html:is(.adulto, .entrando) .carousel { animation: sube 1.3s var(--ease) .3s both }
 html:is(.adulto, .entrando) .info { animation: fade .9s ease .8s both }
@@ -185,7 +187,7 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
 .dots button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(180deg, var(--k2), var(--k3) 55%, var(--k4)); transition: box-shadow .5s ease }
 .dots button[aria-current="true"]::before { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink) }
 
-/* Móviles bajitos */
+/* MÃ³viles bajitos */
 @media (max-width: 899px) and (max-height: 640px) {
   .stage { min-height: max(490px, 100svh) }
   .carousel { min-height: 140px }
@@ -201,7 +203,7 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
   .stage { --h: 52%; --x: 68%; min-height: max(660px, min(100svh, 940px)) }
   .stage h1 { position: absolute; left: clamp(40px, 6vw, 120px); top: 0; padding: 22px 0 0 }
   .titulo { width: var(--logo-w) }
-  /* En el ordenador la cesta va a la altura del centro del logo, y al bajar por la página sube a la barra. */
+  /* En el ordenador la cesta va a la altura del centro del logo, y al bajar por la pÃ¡gina sube a la barra. */
   :root { --logo-w: clamp(300px, 28vw, 460px); --logo-mid: calc(22px + var(--logo-w) * .2622) }
   .top .wrap { height: calc(76px + (var(--logo-mid) * 2 - 76px) * (1 - var(--head, 0))) }
   .top::before { height: 124px }
@@ -233,7 +235,7 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
   .dots { justify-content: flex-start; margin: 14px 0 0 -9px }
 }
 
-/* ── Gustos y catálogo ── */
+/* â”€â”€ Gustos y catÃ¡logo â”€â”€ */
 main { padding-bottom: 120px }
 #sabores { scroll-margin-top: 68px }
 .tastes { padding-top: clamp(52px, 6vw, 76px) }
@@ -281,7 +283,7 @@ main { padding-bottom: 120px }
 .empty { padding: 80px 0; text-align: center; color: var(--mut) }
 ::view-transition-group(*) { animation-duration: .4s; animation-timing-function: cubic-bezier(.2, .8, .2, 1) }
 
-/* ── Cómo recogerlo ── */
+/* â”€â”€ CÃ³mo recogerlo â”€â”€ */
 .how { margin-top: clamp(56px, 8vw, 100px); display: grid; gap: 26px }
 .how h2 { font-size: clamp(1.5rem, 5vw, 2.5rem); font-weight: 800; letter-spacing: -.02em }
 .how ol, .how ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)) }
@@ -291,7 +293,7 @@ main { padding-bottom: 120px }
 .how b { display: block; color: var(--ink); font-size: 1.05rem }
 .how ul { padding-top: 24px; border-top: 1px solid var(--line) }
 
-/* ── Barra de pedido ── */
+/* â”€â”€ Barra de pedido â”€â”€ */
 .bar {
   position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 30; width: min(100% - 24px, 460px); height: 68px; padding: 0 8px 0 10px;
   display: flex; align-items: center; gap: 12px; border: 0; border-radius: 34px; background: var(--ink); color: var(--night); text-align: left;
@@ -319,7 +321,7 @@ main { padding-bottom: 120px }
 
 @media (max-width: 372px) { .stack .thumb:nth-last-child(n+3) { display: none } .stack .thumb:nth-last-child(2) { margin-left: 0 } }
 
-/* ── Ventanas (producto y cesta) ── */
+/* â”€â”€ Ventanas (producto y cesta) â”€â”€ */
 dialog {
   border: 0; padding: 0; color: var(--ink); background: transparent; max-width: none; max-height: none;
   width: 100%; height: 100%; margin: 0; overflow: hidden;
@@ -383,7 +385,7 @@ legend, .field > .legend { padding: 0; margin-bottom: 12px; font: 700 1.02rem va
 .hours > span { display: block; margin-bottom: 8px; color: var(--mut); font-size: .88rem; font-weight: 700 }
 .hours > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 7px }
 .hours .pick > span { padding: 0 }
-/* El mensaje, como se verá en WhatsApp */
+/* El mensaje, como se verÃ¡ en WhatsApp */
 .bubble { position: relative; margin-left: 18px; padding: 14px 16px; border-radius: 18px 4px 18px 18px; background: #0b5c4b; color: #f2fffa; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere }
 .bubble p { margin: 0; min-height: .7em }
 .ticket { padding: 22px 20px; border-radius: 22px; background: var(--sun); color: var(--on-gold); margin-bottom: 20px }
@@ -451,7 +453,7 @@ legend, .field > .legend { padding: 0; margin-bottom: 12px; font: 700 1.02rem va
 .more .plus { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--night); font: 800 20px/1 var(--text) }
 .more b { display: block; font-size: .86rem }
 .more small { color: var(--mut); font-weight: 700 }
-/* Cupón */
+/* CupÃ³n */
 .code { font-family: var(--display); letter-spacing: .03em }
 input.code:not(:placeholder-shown) { text-transform: uppercase; font-weight: 700 }
 input.code:placeholder-shown { font-family: var(--text); letter-spacing: 0 }
@@ -498,14 +500,15 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .point small { display: block; color: var(--mut) }
 .err { color: var(--bad); font-size: .9rem; font-weight: 600; margin: 0 0 10px }
 
-/* ── Aviso de edad ── */
+/* â”€â”€ Aviso de edad â”€â”€ */
 .gate { --h: 43%; --x: 50%; position: fixed; inset: 0; z-index: 100; isolation: isolate; overflow: hidden; background: var(--deep) }
 .gate .shine { display: none }
 .gate .sun { width: min(84vw, 50svh, 480px); translate: -50% -70% }
 html.adulto .gate { display: none }
 html:not(.adulto) body:has(.gate) { overflow: hidden }
 .gate-box { position: absolute; left: 50%; top: calc(var(--h) - 172px); translate: -50%; text-align: center; width: min(100% - 48px, 400px); animation: rise .7s var(--ease) both }
-.gate-box img { width: 150px; height: 150px; border-radius: 50%; margin: 0 auto 26px; box-shadow: 0 0 0 3px #ffc94a, 0 0 80px #ff6f4f88 }
+.gate-box { padding: 30px 26px 26px; border-radius: 30px; background: linear-gradient(180deg, color-mix(in srgb, var(--deep) 74%, transparent), color-mix(in srgb, var(--deep) 86%, transparent)); -webkit-backdrop-filter: blur(20px) saturate(1.2) brightness(.7); backdrop-filter: blur(20px) saturate(1.2) brightness(.7); border: 1px solid #ffffff24; box-shadow: 0 30px 80px -20px #0009, inset 0 1px 0 #ffffff1f; text-shadow: 0 1px 12px #0006 }
+.gate-box img { width: 120px; height: 120px; border-radius: 50%; margin: -94px auto 20px; box-shadow: 0 0 0 3px #ffc94a, 0 0 80px #ff6f4f88 }
 .gate-box h1 { text-wrap: balance; font-size: 1.9rem; font-weight: 800; margin-bottom: 10px }
 .gate-box p { color: #ffffffd9; margin: 0 0 26px }
 .gate-box .btn + .btn { margin-top: 10px }
@@ -516,7 +519,7 @@ html:not(.adulto) body:has(.gate) { overflow: hidden }
 @keyframes gone { to { transform: translateY(-14px); opacity: 0 } }
 
 
-/* Con las animaciones del sistema apagadas (Windows lo trae así a menudo) no se corta nada de golpe:
+/* Con las animaciones del sistema apagadas (Windows lo trae asÃ­ a menudo) no se corta nada de golpe:
    se quitan los desplazamientos de las entradas y la flecha solo cambia de brillo, despacio.
    El paso de un sabor a otro se mantiene, porque lo provoca quien mira y es suave. */
 @media (prefers-reduced-motion: reduce) {
@@ -526,16 +529,16 @@ html:not(.adulto) body:has(.gate) { overflow: hidden }
   @keyframes brilla { 0%, 100% { opacity: .35 } 45% { opacity: 1 } }
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   Movimiento y 3D. Todo lo de aquí se apaga con las animaciones del sistema apagadas.
-   ════════════════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   Movimiento y 3D. Todo lo de aquÃ­ se apaga con las animaciones del sistema apagadas.
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* ── Scroll con inercia (Lenis, solo con ratón) ── */
+/* â”€â”€ Scroll con inercia (Lenis, solo con ratÃ³n) â”€â”€ */
 html.lenis, html.lenis body { height: auto }
 .lenis-smooth { scroll-behavior: auto !important }
 .lenis-stopped { overflow: hidden }
 
-/* ── Entrada: el sol sale del mar mientras carga ── */
+/* â”€â”€ Entrada: el sol sale del mar mientras carga â”€â”€ */
 .intro {
   --p: 0; position: fixed; inset: 0; z-index: 200; overflow: hidden; background: #0b0820; color: var(--ink);
   clip-path: inset(0 0 0 0); transition: clip-path .9s cubic-bezier(.7, 0, .2, 1) .2s;
@@ -571,7 +574,7 @@ html.visto .intro { display: none }
 /* El aviso de edad espera a que suba la cortina para aparecer. */
 html:not(.visto):not(.intro-fuera) .gate-box { animation-play-state: paused }
 
-/* ── Atardecer vivo: nubes a la deriva, olas, reflejo y el sol que baja con el scroll ── */
+/* â”€â”€ Atardecer vivo: nubes a la deriva, olas, reflejo y el sol que baja con el scroll â”€â”€ */
 .scene.on .clouds { animation: deriva 70s ease-in-out infinite alternate }
 @keyframes deriva { to { transform: translateX(-7%) } }
 .waves {
@@ -603,13 +606,13 @@ html.calma .tree :is(.frond, .tree-all) { animation: none }
 .stage, .gate, .scene { overflow: clip }
 .stage .scene::after { content: ""; position: absolute; inset: 0; background: var(--deep); opacity: calc(var(--sc, 0) * .55); pointer-events: none }
 
-/* ── Frutas 3D ── */
+/* â”€â”€ Frutas 3D â”€â”€ */
 .fruits { position: absolute; inset: 0; z-index: 0; pointer-events: none }
 .fruits canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease }
 .fruits canvas.on { opacity: 1 }
 .info :is(h2, p, .facts) { text-shadow: 0 2px 16px #0007 }
 
-/* ── El pod del centro flota y se inclina hacia el ratón ── */
+/* â”€â”€ El pod del centro flota y se inclina hacia el ratÃ³n â”€â”€ */
 @property --bob { syntax: '<number>'; inherits: true; initial-value: 0 }
 .pod[data-o="0"] { animation: flota 5.5s ease-in-out infinite }
 @keyframes flota { 0%, 100% { --bob: 0 } 50% { --bob: 1 } }
@@ -618,7 +621,7 @@ html.calma .tree :is(.frond, .tree-all) { animation: none }
 }
 .pod[data-o="0"] .pod-img { filter: drop-shadow(calc(var(--tx, 0) * -14px) 18px 26px #0006) }
 
-/* ── Textos que suben palabra a palabra ── */
+/* â”€â”€ Textos que suben palabra a palabra â”€â”€ */
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em }
 .w > span { display: inline-block }
 .info .swap h2 .w > span { animation: palabra .85s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .05s) }
@@ -626,14 +629,14 @@ html.calma .tree :is(.frond, .tree-all) { animation: none }
 html.fx [data-reveal] .w > span { transform: translateY(108%); transition: transform .95s var(--ease) calc(var(--i) * 70ms) }
 html.fx [data-reveal][data-shown] .w > span { transform: none }
 
-/* ── Bloques que aparecen al llegar a ellos ── */
+/* â”€â”€ Bloques que aparecen al llegar a ellos â”€â”€ */
 html.fx [data-reveal]:not(h2, .card) { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s var(--ease) }
 html.fx [data-reveal][data-shown]:not(h2, .card) { opacity: 1; transform: none }
 html.fx .card[data-reveal]:not([data-shown]) { opacity: 0 }
 html.fx .card[data-shown] { animation: tarjeta .85s var(--ease) both; animation-delay: calc(var(--d, 0) * 90ms) }
 @keyframes tarjeta { from { opacity: 0; transform: translateY(40px) scale(.96) } }
 
-/* ── Tarjetas en 3D: se inclinan bajo el ratón, brillan con el color de su fruta ── */
+/* â”€â”€ Tarjetas en 3D: se inclinan bajo el ratÃ³n, brillan con el color de su fruta â”€â”€ */
 .card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out, box-shadow .35s ease }
 .shot .pod-img { transition: transform .5s var(--ease) }
 .shot::after {
@@ -651,7 +654,7 @@ html.fx .card[data-shown] { animation: tarjeta .85s var(--ease) both; animation-
   .card:active .shot::after { opacity: .7 }
 }
 
-/* ── El sabor vuela a la cesta ── */
+/* â”€â”€ El sabor vuela a la cesta â”€â”€ */
 .flying { position: fixed; z-index: 90; margin: 0; pointer-events: none; object-fit: contain; filter: drop-shadow(0 12px 22px #0008); will-change: transform }
 .flying svg { width: 100%; height: 100% }
 .cart-btn.bump { animation: salto .55s var(--ease) }
@@ -661,7 +664,7 @@ html.calma .intro { display: none }
 html.calma :is(.scene.on .clouds, .scene.on .waves, .scene.on .shine, .pod[data-o="0"], .info .swap h2 .w > span) { animation: none }
 html.calma .card { transform: none }
 
-/* ── Panel ── */
+/* â”€â”€ Panel â”€â”€ */
 .pic { aspect-ratio: 1; position: relative; overflow: hidden; background: linear-gradient(180deg, #271e52, #3b1757) }
 .pic img { width: 100%; height: 100%; object-fit: cover }
 .pic svg { width: 100%; height: 100% }

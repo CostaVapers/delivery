@@ -27,11 +27,12 @@ const norm = (a: V): V => {
 
 function grow(seed: number, lean: number): Tree {
   const r = rng(seed)
-  const base: V = [250, H]
+  // Con poca inclinación la base va casi bajo la copa: tronco esbelto con una curva suave.
+  const base: V = [250 + (1 - Math.min(1, lean * 1.6)) * 62, H]
   const crown: V = [330 + lean * 100, 300]
   // Tronco: curva cÃºbica, mÃ¡s gordo abajo (con su pie ensanchado) y mÃ¡s fino arriba.
-  const c1: V = [255 - lean * 20, 930]
-  const c2: V = [300 + lean * 170, 620]
+  const c1: V = [base[0] + 5 - lean * 20, 930]
+  const c2: V = [base[0] + 50 + lean * 170 - (1 - Math.min(1, lean * 1.6)) * 30, 620]
   const P = (s: number): V => {
     const u = 1 - s
     return [

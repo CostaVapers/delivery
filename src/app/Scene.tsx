@@ -31,6 +31,6 @@ export const Palms = () => (
   <>
     <Palm className="palm a" seed={11} lean={0.55} sway={7.5} />
     <Palm className="palm b" seed={29} lean={0.15} sway={8.6} />
-    <Palm className="palm c" seed={47} lean={0.85} sway={6.4} />
+    <Palm className="palm c" seed={47} lean={0.12} sway={6.4} />
   </>
 )
