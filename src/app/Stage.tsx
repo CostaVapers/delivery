@@ -5,6 +5,7 @@ import { deepOf, euros, puffs, tintStyle } from './tienda'
 import { AddControl, Pod, Stock } from './parts'
 import { Palms, Scene } from './Scene'
 import Fruits3D from './fx/Fruits3D'
+import SkyGL from './fx/SkyGL'
 import { kindsOf } from './fx/kinds'
 import Words from './fx/Words'
 import { isCalm } from './fx/calm'
@@ -96,6 +97,7 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
     >
       <div aria-hidden="true">
         {products.map((x, i) => <Scene key={x.id} sky={tintStyle(x)} on={i === active} />)}
+        <SkyGL />
         <Palms />
       </div>
       <Fruits3D kinds={kinds} sky={sky} />

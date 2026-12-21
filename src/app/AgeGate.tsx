@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react'
 import { Palms, Scene } from './Scene'
 import { GATE_SKY } from './tienda'
+import SkyGL from './fx/SkyGL'
 
 export default function AgeGate() {
   const [minor, setMinor] = useState(false)
@@ -21,6 +22,7 @@ export default function AgeGate() {
     <div className="gate" style={GATE_SKY} ref={ref} role="dialog" aria-modal="true" aria-labelledby="gate-t">
       <div aria-hidden="true">
         <Scene sky={GATE_SKY} on />
+        <SkyGL />
         <Palms />
       </div>
       <div className="gate-box">
