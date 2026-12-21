@@ -17,6 +17,8 @@ const KEY = 'cv-cesta-2'
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** El valor si es el mismo en toda la marca; así se dice una vez arriba y no en cada tarjeta. */
 const shared = <T,>(xs: T[]) => (xs.every((x) => x === xs[0]) ? xs[0] : null)
+const brandId = (b: string) => 'marca-' + plain(b).replace(/[^a-z0-9]+/g, '-')
+const two = (n: number) => String(n).padStart(2, '0')
 
 /** Abre un <dialog> como hoja y lo cierra con animación. */
 function useSheet(open: boolean, onClose: () => void) {
@@ -124,6 +126,11 @@ export default function Shop({ products, points, phone, week, closures }: { prod
   }, [products])
 
   // Una sección por marca, en el orden del panel.
+  const allBrands = useMemo(() => {
+    const m = new Map<string, Product[]>()
+    for (const p of products) m.set(p.brand, [...(m.get(p.brand) ?? []), p])
+    return [...m].map(([b, ps]) => ({ b, n: ps.length, puffs: shared(ps.map((p) => p.puffs)) }))
+  }, [products])
   const brands = useMemo(() => {
     const words = plain(query).split(/\s+/).filter(Boolean)
     const groups = new Map<string, Product[]>()
@@ -178,6 +185,25 @@ export default function Shop({ products, points, phone, week, closures }: { prod
 
       <main>
         <div className="wrap" id="sabores">
+        <section className="catalog" aria-labelledby="cat-t">
+          <span className="eyebrow" data-reveal>Catálogo</span>
+          <h2 id="cat-t" data-reveal><Words text="Elige tu vaper" /></h2>
+          <p data-reveal>Cada marca tiene su apartado. Vamos sumando modelos nuevos.</p>
+          <nav className="brand-tabs" aria-label="Marcas" data-reveal>
+            {allBrands.map(({ b, n, puffs: pf }, i) => (
+              <a key={b} className="brand-tab" href={`#${brandId(b)}`}>
+                <small>{two(i + 1)}</small>
+                <b>{b}</b>
+                <span>{n === 1 ? '1 sabor' : `${n} sabores`}{pf ? ` · ${puffs(pf)}` : ''}</span>
+              </a>
+            ))}
+            <div className="brand-tab soon" aria-label="Próximamente más marcas">
+              <small>Próximamente</small>
+              <b>Más marcas</b>
+              <span>Nuevos modelos en camino</span>
+            </div>
+          </nav>
+        </section>
         {tastes.length > 1 && (
           <section className="tastes" aria-label="Filtrar por gusto">
             <h2 data-reveal><Words text="¿Qué te apetece hoy?" /></h2>
@@ -197,10 +223,11 @@ export default function Shop({ products, points, phone, week, closures }: { prod
         {brands.map(([brand, items], b) => {
           const samePuffs = shared(products.filter((p) => p.brand === brand).map((p) => p.puffs))
           return (
-            <section className="brand" key={brand}>
+            <section className="brand" key={brand} id={brandId(brand)}>
               <div className="head" data-reveal>
+                <span className="eyebrow">Apartado {two(allBrands.findIndex((x) => x.b === brand) + 1)} · Marca</span>
                 <h2><Words text={brand} /></h2>
-                {samePuffs ? <p>{puffs(samePuffs)} cada uno</p> : null}
+                <p>{samePuffs ? `${puffs(samePuffs)} cada uno · ` : ''}{items.length === 1 ? '1 sabor' : `${items.length} sabores`}</p>
               </div>
               <div className="grid">
                 {items.map((p, i) => (
@@ -246,6 +273,7 @@ export default function Shop({ products, points, phone, week, closures }: { prod
             </ul>
           )}
         </section>
+        <p className="legal">Costa Vapers es una tienda independiente. Las marcas que vendemos pertenecen a sus dueños; no somos distribuidor oficial de ninguna.</p>
         </div>
       </main>
 

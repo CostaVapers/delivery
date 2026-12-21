@@ -4,8 +4,8 @@ import '@fontsource-variable/manrope'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Costa Vapers · Vapsolo',
-  description: 'Catálogo de vapers Vapsolo.',
+  title: 'Costa Vapers · Tienda de vapers',
+  description: 'Tienda independiente de vapers: catálogo por marcas y sabores.',
 }
 
 export const viewport: Viewport = { themeColor: '#120d2a', width: 'device-width', initialScale: 1 }

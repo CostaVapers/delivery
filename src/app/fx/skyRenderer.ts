@@ -1,8 +1,8 @@
-﻿/**
+/**
  * El atardecer pintado en la GPU: cielo, sol, nubes iluminadas desde abajo, montes con bruma, gaviotas
  * y el agua, que refleja todo eso, se ondula y brilla en el camino del sol.
  * Toma los colores, el horizonte y el sol de la escena CSS que hay debajo (la que se ve sin WebGL),
- * asÃ­ sigue igual el reparto de la portada en mÃ³vil y ordenador, y el sol que baja con el scroll.
+ * así sigue igual el reparto de la portada en móvil y ordenador, y el sol que baja con el scroll.
  */
 
 const VERT = `#version 300 es
@@ -11,12 +11,12 @@ void main() { gl_Position = vec4(a, 0., 1.); }`
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes;    // tamaÃ±o en px CSS
+uniform vec2 uRes;    // tamaño en px CSS
 uniform float uPx;    // px del lienzo por px CSS
 uniform float uHz;    // altura del horizonte desde arriba
 uniform vec3 uSun;    // centro y radio del sol
 uniform float uT;
-uniform float uSc;    // cuÃ¡nto se ha bajado por la pÃ¡gina (0..1)
+uniform float uSc;    // cuánto se ha bajado por la página (0..1)
 uniform float uBirds;
 uniform vec3 k1, k2, k3, k4, ksun, ksea, kdeep;
 out vec4 o;
@@ -63,7 +63,7 @@ vec3 sky(vec2 p, bool birds) {
   bool refl = !birds;
   float t = clamp(p.y / uHz, 0., 1.);
   vec3 c = grad(t);
-  // Esquina de arriba a la izquierda mÃ¡s oscura: deja leer el logo.
+  // Esquina de arriba a la izquierda más oscura: deja leer el logo.
   float diag = 1. - smoothstep(0., .55, p.x / uRes.x * .85 + t * .5);
   c = mix(c, k1, diag * .5);
 
@@ -72,12 +72,12 @@ vec3 sky(vec2 p, bool birds) {
   float d = length(sd * vec2(1., 1.2)) / r;
   vec3 glow = mix(k4, ksun, .55);
   c += glow * (exp(-d * 1.25) * (refl ? .3 : .5) + exp(-d * .33) * .2);
-  // Bruma caliente sobre el horizonte, mÃ¡s fuerte bajo el sol.
+  // Bruma caliente sobre el horizonte, más fuerte bajo el sol.
   float hz = exp(-(uHz - p.y) / (uHz * .07));
   float under = exp(-abs(p.x - uSun.x) / (uRes.x * .33));
   c = mix(c, mix(k4, ksun, .45 * under), hz * (.35 + .3 * under));
 
-  // El sol: arriba mÃ¡s claro, abajo mÃ¡s rojo, y tiembla un poco cerca del agua por el calor.
+  // El sol: arriba más claro, abajo más rojo, y tiembla un poco cerca del agua por el calor.
   float heat = smoothstep(r * .6, 0., uHz - p.y) * sin(p.y * .55 + uT * 4.) * 1.3;
   float ds = length(p + vec2(heat, 0.) - uSun.xy) / r;
   float edge = 1. - smoothstep(1. - 1.8 / r, 1., ds);
@@ -99,7 +99,7 @@ vec3 sky(vec2 p, bool birds) {
     c = mix(c, cc, cd * .88);
   }
 
-  // Montes: una sierra lejana con bruma y otra mÃ¡s cerca a los lados, con el borde tocado por el sol.
+  // Montes: una sierra lejana con bruma y otra más cerca a los lados, con el borde tocado por el sol.
   float x = p.x;
   float far = uHz - uHz * (.025 + .09 * pow(ridge(x * .0042 + 3.1), 1.7));
   float side = smoothstep(.05, .45, abs(x - uSun.x) / uRes.x);
@@ -136,7 +136,7 @@ vec3 sky(vec2 p, bool birds) {
 vec3 sea(vec2 p) {
   float dy = p.y - uHz;
   float H2 = max(uRes.y - uHz, 1.);
-  // Distancia al punto de agua que se ve en este pixel (perspectiva) y lo que mide un pixel allÃ­.
+  // Distancia al punto de agua que se ve en este pixel (perspectiva) y lo que mide un pixel allí.
   float k = 1. / (dy / uRes.y * 3. + .006);
   float fp = k * k * 3. / uRes.y;
   vec2 w = vec2((p.x - uSun.x) / uRes.y * k * .9, k);
@@ -185,7 +185,7 @@ vec3 sea(vec2 p) {
   sp *= .45 + .55 * smoothstep(.25, .7, vn(vec2(gq.x * .15, gq.y * .08 + uT * .3)));
   float near = 1. - smoothstep(0., H2, dy);
   c += mix(ksun, vec3(1.), .3) * path * (sp * 1.3 + .1 * near) * (.35 + .65 * near) * vis;
-  // LÃ­nea de luz justo en el horizonte.
+  // Línea de luz justo en el horizonte.
   c += mix(k4, ksun, .6) * exp(-dy / 1.6) * .3;
   return c;
 }
@@ -253,7 +253,7 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
 
   const coarse = matchMedia('(pointer: coarse)').matches
   const quality = coarse ? 0.55 : 0.8
-  // Colores actuales y hacia dÃ³nde van (al cambiar de sabor se funden en algo mÃ¡s de un segundo).
+  // Colores actuales y hacia dónde van (al cambiar de sabor se funden en algo más de un segundo).
   const cur: Record<string, number[]> = {}
   const want: Record<string, number[]> = {}
   let scene: Element | null = null
@@ -289,7 +289,7 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
-    // La portada no se pinta mientras el aviso de edad la tapa; la puerta sÃ­.
+    // La portada no se pinta mientras el aviso de edad la tapa; la puerta sí.
     if (!visible || document.hidden || (stage && !root.matches('.adulto, .entrando'))) return
 
     const on = host.querySelector('.scene.on')
@@ -312,7 +312,7 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
     if (!sea || !sun) return
     if (!calm) t += dt
     else {
-      // En calma no hay nada que mover: solo se repinta si cambia algo (tamaÃ±o, sabor, scroll).
+      // En calma no hay nada que mover: solo se repinta si cambia algo (tamaño, sabor, scroll).
       const key = [w, h, sea.top - cr.top, sun.top - cr.top, sun.left - cr.left, stage?.style.getPropertyValue('--sc'), ...NAMES.map((n) => cur[n].map((v) => v.toFixed(3)).join())].join('|')
       if (key === lastKey) return
       lastKey = key

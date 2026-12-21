@@ -1,8 +1,8 @@
-﻿import { Palm } from './fx/Palm'
+import { Palm } from './fx/Palm'
 
 /**
  * Un paisaje de la Costa Tropical. En la tienda hay uno por sabor y se funden.
- * EstÃ¡ vivo pero tranquilo: las nubes van a la deriva, el reflejo brilla, las olas pasan y el sol baja con el scroll.
+ * Está vivo pero tranquilo: las nubes van a la deriva, el reflejo brilla, las olas pasan y el sol baja con el scroll.
  */
 export function Scene({ sky, on }: { sky: React.CSSProperties; on: boolean }) {
   return (
@@ -17,7 +17,7 @@ export function Scene({ sky, on }: { sky: React.CSSProperties; on: boolean }) {
       </svg>
       <i className="sea" />
       <svg className="waves" viewBox="0 0 800 120" preserveAspectRatio="none">
-        {/* Cada lÃ­nea se repite cada 400 de ancho: al moverse media vuelta, encaja sin salto. */}
+        {/* Cada línea se repite cada 400 de ancho: al moverse media vuelta, encaja sin salto. */}
         <path d="M0 20q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0M0 58q40-9 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0M0 100q100-10 200 0t200 0 200 0 200 0" />
       </svg>
       <svg className="shine" viewBox="0 0 400 200" preserveAspectRatio="none">

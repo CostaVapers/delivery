@@ -1,10 +1,10 @@
-﻿'use client'
+'use client'
 import { useEffect, useState } from 'react'
 
 /**
- * Palmeras a contraluz dibujadas con cÃ³digo: tronco curvo con anillos, cocos y una corona de hojas,
- * cada hoja con su nervio y sus foliolos, mÃ¡s largos en el medio y caÃ­dos por el peso.
- * Cada hoja se mece por su cuenta y la palmera entera se balancea: parece viento y no un vaivÃ©n.
+ * Palmeras a contraluz dibujadas con código: tronco curvo con anillos, cocos y una corona de hojas,
+ * cada hoja con su nervio y sus foliolos, más largos en el medio y caídos por el peso.
+ * Cada hoja se mece por su cuenta y la palmera entera se balancea: parece viento y no un vaivén.
  * Se generan en el navegador (son muchos trazos) y salen igual siempre (semilla fija).
  */
 
@@ -30,7 +30,7 @@ function grow(seed: number, lean: number): Tree {
   // Con poca inclinación la base va casi bajo la copa: tronco esbelto con una curva suave.
   const base: V = [250 + (1 - Math.min(1, lean * 1.6)) * 62, H]
   const crown: V = [330 + lean * 100, 300]
-  // Tronco: curva cÃºbica, mÃ¡s gordo abajo (con su pie ensanchado) y mÃ¡s fino arriba.
+  // Tronco: curva cúbica, más gordo abajo (con su pie ensanchado) y más fino arriba.
   const c1: V = [base[0] + 5 - lean * 20, 930]
   const c2: V = [base[0] + 50 + lean * 170 - (1 - Math.min(1, lean * 1.6)) * 30, 620]
   const P = (s: number): V => {
