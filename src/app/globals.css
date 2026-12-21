@@ -199,7 +199,7 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
 
 @media (min-width: 900px) {
   .stage { --h: 52%; --x: 68%; min-height: max(660px, min(100svh, 940px)) }
-  .stage h1 { position: absolute; left: max(20px, calc(50% - 590px)); top: 0; padding: 22px 0 0 }
+  .stage h1 { position: absolute; left: clamp(20px, 2.5vw, 48px); top: 0; padding: 22px 0 0 }
   .titulo { width: var(--logo-w) }
   /* En el ordenador la cesta va a la altura del centro del logo, y al bajar por la página sube a la barra. */
   :root { --logo-w: clamp(300px, 28vw, 460px); --logo-mid: calc(22px + var(--logo-w) * .2622) }
