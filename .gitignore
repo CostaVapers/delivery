@@ -6,3 +6,7 @@ data
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Renders de revisión de las frutas (se regeneran con tools/frutas)
+/tools/frutas/out/
+__pycache__/

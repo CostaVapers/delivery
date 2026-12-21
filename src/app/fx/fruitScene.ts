@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { disposeModels, hasModel, modelFailed, preload, takeModel } from './fruitAssets'
 import { buildFruit, disposeAll, release } from './fruitModels'
 import type { Kind } from './kinds'
 
@@ -9,9 +10,12 @@ type Slot = {
   nx: number; ny: number; z: number; size: number; phase: number
   spin: THREE.Vector3; tilt: THREE.Euler
   holder: THREE.Group; obj: THREE.Object3D | null; kind: Kind | null; next: Kind
-  scale: number; target: number; swapAt: number
-  push: THREE.Vector2
+  scale: number; scaleV: number; target: number; swapAt: number; whirl: number
+  push: THREE.Vector2; pushV: THREE.Vector2
 }
+
+/** Si el modelo de verdad tarda más que esto, sale la fruta dibujada para no dejar el hueco vacío. */
+const WAIT_MODEL = 6000
 
 /** Números «al azar» que salen siempre igual: el reparto de las frutas no cambia de una visita a otra. */
 function rng(seed: number) {
@@ -42,12 +46,19 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
   const CAM_Z = 10
   camera.position.z = CAM_Z
 
-  const hemi = new THREE.HemisphereLight(sky.k2, sky.deep, 1.1)
-  const sun = new THREE.DirectionalLight(sky.ksun, 2.6)
+  // Luz de estudio: principal del color del sol, relleno suave y dos contraluces que dibujan el borde
+  // de cada fruta contra el cielo (como en una foto de producto).
+  const hemi = new THREE.HemisphereLight(sky.k2, sky.deep, 0.9)
+  const sun = new THREE.DirectionalLight(sky.ksun, 2.4)
   sun.position.set(4, 5, 6)
-  const fill = new THREE.DirectionalLight('#ffffff', 0.5)
+  const fill = new THREE.DirectionalLight('#fff4ea', 0.45)
   fill.position.set(-5, -2, 4)
-  scene.add(hemi, sun, fill)
+  const rimWarm = new THREE.DirectionalLight(sky.ksun, 2.2)
+  rimWarm.position.set(-4, 3, -6)
+  const rimCool = new THREE.DirectionalLight('#c9d6ff', 1.1)
+  rimCool.position.set(5, -1, -5)
+  scene.add(hemi, sun, fill, rimWarm, rimCool)
+  for (const k of kinds) preload(k, coarse)
   const want = { k2: new THREE.Color(sky.k2), ksun: new THREE.Color(sky.ksun), deep: new THREE.Color(sky.deep) }
 
   const world = new THREE.Group()
@@ -76,11 +87,22 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
       spin: new THREE.Vector3((rand() - 0.5) * 0.5, (rand() - 0.5) * 0.7, (rand() - 0.5) * 0.4),
       tilt: new THREE.Euler(rand() * 6, rand() * 6, rand() * 6),
       holder, obj: null, kind: null, next: kinds[(i * 7 + 3) % kinds.length],
-      scale: 0, target: 0, swapAt: performance.now() + 250 + i * 70, push: new THREE.Vector2(),
+      scale: 0, scaleV: 0, target: 0, swapAt: performance.now() + 250 + i * 70, whirl: 0,
+      push: new THREE.Vector2(), pushV: new THREE.Vector2(),
     })
   }
 
+  /** La fruta para un hueco: el modelo real si ya llegó; si no, nada todavía (o la dibujada si tarda mucho). */
+  function make(kind: Kind, waited: number): THREE.Object3D | null {
+    if (!hasModel(kind)) return buildFruit(kind)
+    preload(kind, coarse)
+    const m = takeModel(kind)
+    if (m) return m
+    return modelFailed(kind) || waited > WAIT_MODEL ? buildFruit(kind) : null
+  }
+
   function setKinds(k: Kind[]) {
+    for (const kind of k) preload(kind, coarse)
     const now = performance.now()
     slots.forEach((s, i) => {
       const n = k[(i * 7 + 3) % k.length]
@@ -141,6 +163,7 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
     hemi.color.lerp(want.k2, 0.04)
     hemi.groundColor.lerp(want.deep, 0.04)
     sun.color.lerp(want.ksun, 0.04)
+    rimWarm.color.lerp(want.ksun, 0.04)
 
     const ptrOn = now < ptrUntil
     look.lerp(ptrOn ? ptr : ZERO, 0.04)
@@ -157,19 +180,31 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
     const fit = THREE.MathUtils.clamp(aspect, 0.55, 1.15)
 
     for (const s of slots) {
-      // Cambio de fruta: la que hay encoge, se cambia y la nueva crece.
+      // Cambio de fruta: la que hay encoge, se cambia y la nueva entra girando con un pequeño rebote.
       if (s.next !== s.kind && now >= s.swapAt) {
         if (s.obj && s.scale > 0.03) s.target = 0
         else {
-          if (s.obj) s.holder.remove(s.obj), release(s.obj)
-          s.obj = buildFruit(s.next)
-          s.obj.rotation.copy(s.tilt)
-          s.holder.add(s.obj)
-          s.kind = s.next
-          s.target = 1
+          if (s.obj) s.holder.remove(s.obj), release(s.obj), (s.obj = null)
+          const o = make(s.next, now - s.swapAt)
+          if (o) {
+            s.obj = o
+            o.rotation.copy(s.tilt)
+            s.holder.add(o)
+            s.kind = s.next
+            s.target = 1
+            s.scaleV = 0
+            s.whirl = 2.2
+          }
         }
       }
-      s.scale += (s.target - s.scale) * Math.min(1, dt * (s.target ? 5 : 9))
+      if (s.target) {
+        // Muelle algo flojo: se pasa un poco de tamaño y vuelve.
+        s.scaleV += ((s.target - s.scale) * 70 - s.scaleV * 10) * dt
+        s.scale += s.scaleV * dt
+      } else {
+        s.scaleV = 0
+        s.scale += (0 - s.scale) * Math.min(1, dt * 9)
+      }
 
       const halfH = tanHalf * (CAM_Z - s.z)
       const bx = s.nx * halfH * aspect * 0.98
@@ -183,14 +218,19 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
       const R = 0.5
       const tx = ptrOn && d < R ? (dx / (d || 1)) * (R - d) * 2.2 : 0
       const ty = ptrOn && d < R ? (dy / (d || 1)) * (R - d) * 2.2 : 0
-      s.push.x += (tx - s.push.x) * 0.07
-      s.push.y += (ty - s.push.y) * 0.07
+      // Muelle con inercia: se aparta, se pasa un poco y vuelve a su sitio sin frenazos.
+      s.pushV.x += ((tx - s.push.x) * 26 - s.pushV.x * 6.5) * dt
+      s.pushV.y += ((ty - s.push.y) * 26 - s.pushV.y * 6.5) * dt
+      s.push.x += s.pushV.x * dt
+      s.push.y += s.pushV.y * dt
 
       s.holder.position.set(bx + s.push.x, by + s.push.y, s.z)
       s.holder.scale.setScalar(Math.max(0.0001, s.scale * s.size * fit))
       if (s.obj) {
-        s.obj.rotation.x += s.spin.x * dt + s.push.y * dt * 0.8
-        s.obj.rotation.y += s.spin.y * dt + s.push.x * dt * 0.8
+        // Al empujarla rueda hacia donde va, como una pieza con peso.
+        s.whirl *= Math.exp(-dt * 2.6)
+        s.obj.rotation.x += s.spin.x * dt - s.pushV.y * dt * 0.9
+        s.obj.rotation.y += (s.spin.y + s.whirl) * dt + s.pushV.x * dt * 0.9
         s.obj.rotation.z += s.spin.z * dt
       }
     }
@@ -228,6 +268,7 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
       document.removeEventListener('visibilitychange', onVis)
       for (const s of slots) if (s.obj) release(s.obj)
       disposeAll()
+      disposeModels()
       env.dispose()
       renderer.dispose()
       canvas.remove()

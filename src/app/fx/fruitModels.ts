@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Kind } from './kinds'
 
 /**
@@ -205,20 +206,43 @@ function cherry() {
   return g
 }
 
-function berryCluster(color: string, key: string, n = 46, r = 0.42) {
-  const g = new THREE.Group()
-  const m = phys(key, { color, roughness: 0.3, clearcoat: 0.7, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
-  const small = once('geo:drupe', () => new THREE.SphereGeometry(0.11, 14, 10))
-  for (let i = 0; i < n; i++) {
-    // Reparto en espiral sobre una cúpula alargada
-    const y = 1 - (i / (n - 1)) * 1.7
-    const rad = Math.sqrt(Math.max(0, 1 - y * y))
-    const a = i * 2.39996
-    const d = new THREE.Mesh(small, m)
-    d.position.set(Math.cos(a) * rad * r, y * r * 0.95, Math.sin(a) * rad * r)
-    g.add(d)
-  }
-  return g
+/**
+ * Frambuesa: unas 70 drupas (bolitas jugosas) sobre una cúpula, cada una mirando hacia fuera y de tamaño
+ * algo distinto, con el hueco arriba donde iba el rabillo. Todo en una sola malla: una llamada de dibujo.
+ */
+function raspberry() {
+  const geo = once('geo:raspberry', () => {
+    const parts: THREE.BufferGeometry[] = []
+    const n = 72
+    const up = new THREE.Vector3(0, 0, 1)
+    const p = new THREE.Vector3()
+    const q = new THREE.Quaternion()
+    let seed = 11
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+    for (let i = 0; i < n; i++) {
+      // Espiral de Fibonacci; se deja libre el casquete de arriba (el hueco del receptáculo).
+      const y = 0.82 - (i / (n - 1)) * 1.8
+      const rad = Math.sqrt(Math.max(0, 1 - y * y))
+      const a = i * 2.39996 + rnd() * 0.3
+      p.set(Math.cos(a) * rad * 0.42, y * 0.48, Math.sin(a) * rad * 0.42)
+      const nrm = new THREE.Vector3(p.x / 0.42 ** 2, p.y / 0.48 ** 2, p.z / 0.42 ** 2).normalize()
+      const r = 0.085 + rnd() * 0.022
+      const d = new THREE.SphereGeometry(r, 12, 9)
+      d.scale(1, 1, 0.82)
+      q.setFromUnitVectors(up, nrm)
+      d.applyQuaternion(q)
+      d.translate(p.x, p.y, p.z)
+      parts.push(d)
+    }
+    const merged = mergeGeometries(parts)
+    for (const g of parts) g.dispose()
+    return merged
+  })
+  const m = phys('raspberry', {
+    color: '#9e0f30', roughness: 0.3, clearcoat: 0.85, clearcoatRoughness: 0.22,
+    sheen: 0.35, sheenColor: new THREE.Color('#ff8fae'), sheenRoughness: 0.5,
+  })
+  return new THREE.Mesh(geo, m)
 }
 
 function blueberry() {
@@ -324,7 +348,7 @@ const BUILD: Record<Kind, () => THREE.Object3D> = {
   mint,
   cotton,
   ice,
-  raspberry: () => berryCluster('#d3214f', 'raspberry'),
+  raspberry,
   lemon: () => slice('lemon', citrusFace('lemon', '#f2d12a', '#fff6c8', '#fff27a', '#f5dc2e'), '#e8c61c'),
   lime: () => slice('lime', citrusFace('lime', '#4c9a2a', '#e8f7c6', '#c9ef7a', '#8fd13f'), '#3f8a22'),
   orange: () => slice('orange', citrusFace('orange', '#f07a12', '#ffe5c2', '#ffb04a', '#ff8a1c'), '#e06c0a'),
@@ -375,6 +399,8 @@ export function buildFruit(kind: Kind): THREE.Object3D {
 
 /** Suelta una fruta que sale de escena: sus geometrías propias, no las compartidas. */
 export function release(o: THREE.Object3D) {
+  // Las copias de un modelo GLB comparten malla con el original: se libera al cerrar la escena.
+  if (o.userData.shared) return
   const shared = new Set(cache.values())
   o.traverse((m) => {
     const g = (m as THREE.Mesh).geometry

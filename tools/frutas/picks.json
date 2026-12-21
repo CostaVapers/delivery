@@ -1,0 +1,21 @@
+{
+  "strawberry": { "src": "003_strawberry", "subdiv": 2, "weld": 0.00001, "name": "Strawberry", "author": "Oleksii Humeniuk", "license": "royalty_free", "id": "e96d915d-c5d7-4d9e-b48c-6b197c60b715" },
+  "banana": { "src": "009_banana", "name": "Banana Fruit", "author": "Dodo77 Sole", "license": "royalty_free", "id": "d31f771f-e811-484e-8278-bb42d28f69ab" },
+  "kiwi": { "src": "023_kiwi", "name": "Kiwi set", "author": "Eleanie", "license": "royalty_free", "id": "e0e41ced-3412-4b06-8c63-8dd7ecbc6c42" },
+  "lemon": { "src": "026_lemon", "name": "Lemon", "author": "antoine f", "license": "royalty_free", "id": "43f74763-dc42-4dc8-83c4-cb52909201ea" },
+  "lime": { "src": "037_lime", "name": "Food Lime 01", "author": "Poly Haven", "license": "cc_zero", "id": "1a324b4c-2d16-4718-a461-221b8e658a19" },
+  "cherry": { "src": "043_cherry", "name": "Cherries", "author": "Eleanie", "license": "royalty_free" },
+  "mango": { "src": "048_mango", "name": "Mango Fruit Scan", "author": "GL3D Gabriela Linhares", "license": "royalty_free", "id": "906d830a-939d-4507-a04e-733231f70c61" },
+  "pineapple": { "src": "055_pineapple", "name": "Pineapple", "author": "Lucas Paludo", "license": "cc_zero", "id": "853eb6de-c461-411e-b0b9-1887577dc9f0" },
+  "coconut": { "src": "059_coconut", "name": "Scanned coconut", "author": "REAL SCANS", "license": "royalty_free", "id": "cca7e2f2-9859-48c5-a6c9-6ae17c2e826f" },
+  "passion": { "src": "064_passion", "keep": ["Passion_Low.001"], "name": "Passion Fruit", "author": "Yahku le Roux", "license": "royalty_free", "id": "1ddbbdf6-81ed-4547-84d8-0457233d4d83" },
+  "guava": { "src": "067_guava", "name": "Guava fruit", "author": "Japhet Mark", "license": "royalty_free", "id": "26aae86c-701f-4af6-a193-cd43f754e114" },
+  "watermelon": { "src": "073_watermelon", "keep": ["sliced-watermelon"], "subdiv": 1, "name": "Sliced Red Seedless Watermelon Set", "author": "AR3Designs Digital Design Services", "license": "royalty_free", "id": "4b0217b4-d58a-4621-82cd-c5893ef41dee" },
+  "melon": { "src": "079_melon", "name": "Melon Charentais (Photoscanned)", "author": "Nik Kottmann", "license": "cc_zero", "id": "2447444b-d76a-442b-81f8-4765385ef453" },
+  "peach": { "src": "201_peach", "keep": ["Peach.002"], "name": "Nectarines", "author": "Yahku le Roux", "license": "royalty_free", "id": "47338baf-2b1c-410f-9925-6a2588fa0009" },
+  "blueberry": { "src": "087_blueberry", "keep": ["blueberry"], "name": "Blueberry set", "author": "Eleanie", "license": "royalty_free", "id": "62d9f705-c012-43be-b30a-2723bef28f9b" },
+  "orange": { "src": "094_orange", "name": "Orange", "author": "V Vanski", "license": "royalty_free", "id": "61d5857a-2b19-48fa-9c07-c5cb8385045e" },
+  "grape": { "src": "102_grape", "material": "grape", "subdiv": 2, "weld": 0.00001, "tris": 9000, "name": "Grape", "author": "ali alipour", "license": "royalty_free", "id": "6caa9a52-dfc8-4c1d-b57d-5105952c562b" },
+  "dragon": { "src": "103_dragon", "tris": 16000, "name": "Dragon Fruit scan", "author": "GL3D Gabriela Linhares", "license": "royalty_free", "id": "732dfa62-dda8-427a-ae04-696011e254c9" },
+  "ice": { "src": "110_ice", "material": "ice", "tris": 4000, "size": 0.8, "name": "Ice Cube", "author": "Industrial Puddle", "license": "royalty_free", "id": "28a69ca4-caba-46ef-9f9c-45a35e720a75" }
+}
