@@ -158,14 +158,15 @@ export default function Shop({ products, points, phone, week, closures }: { prod
           <a className="brandmark" href="#" aria-label="Costa Vapers, volver arriba" onClick={(e) => (e.preventDefault(), scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }))}>
             <Wordmark inline />
           </a>
-          <button className="cart-btn" onClick={() => setCartOpen(true)} aria-label={`Cesta, ${pods(count)}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 7h12l-1 13H7L6 7Z" />
-              <path d="M9 7a3 3 0 0 1 6 0" />
+          <button className={`cart-btn${count ? ' full' : ''}`} onClick={() => setCartOpen(true)} aria-label={count ? `Ver la cesta: ${pods(count)}, ${euros(total)}` : 'Ver la cesta, está vacía'}>
+            <svg className="carro" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 3.5h2.6l2.3 11.2h10.4l2-7.7H6.3" />
+              <circle cx="9.3" cy="19.3" r="1.6" />
+              <circle cx="17" cy="19.3" r="1.6" />
             </svg>
+            <span className="cart-word">Cesta</span>
             {count > 0 && <span className="badge" key={count}>{count}</span>}
           </button>
-          <img className="logo" src="/logo.webp" alt="Costa Vapers" width={58} height={58} />
         </div>
       </header>
 
@@ -252,8 +253,8 @@ export default function Shop({ products, points, phone, week, closures }: { prod
             return p ? <span className="thumb" key={l.p} style={tintStyle(p)}><Pod p={p} eager /></span> : null
           })}
         </span>
-        <span className="sum"><b>{euros(total)}</b><small>{pods(count)}</small></span>
-        <span className="go">Hacer pedido</span>
+        <span className="sum"><small>Tu cesta · {pods(count)}</small><b>{euros(total)}</b></span>
+        <span className="go">Ver cesta</span>
       </button>
 
       {/* Un sabor en grande */}

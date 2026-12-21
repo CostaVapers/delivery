@@ -160,8 +160,11 @@ export default function Checkout({
         {step === 0 && (
           <>
             <div className="basket-head">
-              <h2>{pods(count)}</h2>
-              <button className="link" onClick={clear}>Vaciar cesta</button>
+              <div>
+                <h2>Tu cesta</h2>
+                <p>{pods(count)} · {euros(subtotal)}</p>
+              </div>
+              <button className="link" onClick={clear}>Vaciar</button>
             </div>
             <ul className="basket">
               {lines.map(({ product: p, q }) => (
@@ -175,14 +178,13 @@ export default function Checkout({
                       {q >= p.stock ? <em> Son los últimos</em> : stockInfo(p.stock).level === 'low' ? <em> {stockInfo(p.stock).text}</em> : null}
                     </small>
                   </div>
-                  <button className="bin" onClick={() => remove(p.id)} aria-label={`Quitar ${p.name} de la cesta`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>
-                  </button>
+                  <button className="bin" onClick={() => remove(p.id)} aria-label={`Quitar ${p.name} de la cesta`}>Quitar</button>
                   <AddControl p={p} q={q} change={change} />
                   <strong>{euros(p.priceCents * q)}</strong>
                 </li>
               ))}
             </ul>
+            <button className="keep" onClick={onClose}>+ Seguir comprando</button>
             <CouponBox coupon={coupon} setCoupon={setCoupon} cents={discount} missing={deal?.missing} />
             <More cart={cart} byId={byId} change={change} />
           </>

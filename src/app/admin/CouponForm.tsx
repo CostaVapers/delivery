@@ -8,6 +8,7 @@ const KINDS: [CouponKind, string, string][] = [
   ['percent', 'Porcentaje', 'Ej. 10 % menos'],
   ['amount', 'Euros', 'Ej. 5 € menos'],
   ['bundle', 'Lleva y paga', 'Ej. 3x2'],
+  ['unit', 'Por unidad', 'Ej. desde 3, 1 € menos cada uno'],
 ]
 const eur = (c?: number) => (c ? String(c / 100).replace('.', ',') : '')
 
@@ -69,6 +70,18 @@ export default function CouponForm({ coupon, onDone }: { coupon?: Coupon; onDone
           <label className="field">
             <span>Paga</span>
             <input className="input" name="pay" inputMode="numeric" required defaultValue={coupon?.pay || ''} placeholder="2" />
+          </label>
+        </div>
+      )}
+      {kind === 'unit' && (
+        <div className="two">
+          <label className="field">
+            <span>A partir de (pods)</span>
+            <input className="input" name="from" inputMode="numeric" required defaultValue={coupon?.kind === 'unit' ? coupon.buy : ''} placeholder="3" />
+          </label>
+          <label className="field">
+            <span>Descuento por cada pod (€)</span>
+            <input className="input" name="perunit" inputMode="decimal" required defaultValue={coupon?.kind === 'unit' ? eur(coupon.value) : ''} placeholder="1" />
           </label>
         </div>
       )}

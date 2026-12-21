@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Product } from '@/lib/catalog'
 import { deepOf, euros, puffs, tintStyle } from './tienda'
-import { AddControl, Pod, Stock, Wordmark } from './parts'
+import { AddControl, Pod, Stock } from './parts'
 import { Palms, Scene } from './Scene'
 
 /** La entrada: un pod grande frente al mar, y cada sabor con su propia puesta de sol. */
@@ -58,7 +58,7 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
         <Palms />
       </div>
 
-      <h1><Wordmark /></h1>
+      <h1><img className="titulo" src="/titulo.webp" alt="Costa Vapers" width={900} height={428} fetchPriority="high" draggable={false} /></h1>
 
       <div
         className="carousel"

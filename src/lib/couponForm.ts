@@ -21,6 +21,11 @@ export function readCoupon(fd: FormData): Parsed | { error: string } {
     base.buy = num(fd.get('buy'))
     base.pay = num(fd.get('pay'))
     if (!whole(base.buy, 2, 50) || !whole(base.pay, 1, 49) || base.pay >= base.buy) return { error: 'En «lleva y paga», lo que paga tiene que ser menos de lo que lleva. Ejemplo: lleva 3 y paga 2.' }
+  } else if (kind === 'unit') {
+    base.buy = num(fd.get('from'))
+    base.value = Math.round(num(fd.get('perunit')) * 100)
+    if (!whole(base.buy, 1, 100)) return { error: 'Escribe a partir de cuántos pods se aplica. Ejemplo: 3' }
+    if (!whole(base.value, 1, 100_000)) return { error: 'Escribe cuántos euros descuenta cada pod. Ejemplo: 1 o 0,50' }
   } else return { error: 'Elige el tipo de oferta.' }
   const min = String(fd.get('min') ?? '').trim()
   const minCents = min ? Math.round(num(fd.get('min')) * 100) : 0

@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS closures (
 CREATE TABLE IF NOT EXISTS coupons (
   id serial PRIMARY KEY,
   code text NOT NULL UNIQUE,
-  kind text NOT NULL CHECK (kind IN ('percent', 'amount', 'bundle')),
+  kind text NOT NULL,
   value integer NOT NULL DEFAULT 0,
   buy integer NOT NULL DEFAULT 0,
   pay integer NOT NULL DEFAULT 0,
@@ -84,6 +84,9 @@ CREATE TABLE IF NOT EXISTS coupons (
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Tipos de oferta. Se rehace para que las bases antiguas acepten los nuevos.
+ALTER TABLE coupons DROP CONSTRAINT IF EXISTS coupons_kind_check;
+ALTER TABLE coupons ADD CONSTRAINT coupons_kind_check CHECK (kind IN ('percent', 'amount', 'bundle', 'unit'));
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status, created_at);
 CREATE TABLE IF NOT EXISTS order_items (
   id serial PRIMARY KEY,
