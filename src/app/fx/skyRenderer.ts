@@ -31,13 +31,13 @@ float vn(vec2 p) {
 float fbm(vec2 p) {
   float s = 0., a = .5;
   mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
-  for (int i = 0; i < 5; i++) { s += a * vn(p); p = m * p; a *= .5; }
+  for (int i = 0; i < OCT; i++) { s += a * vn(p); p = m * p; a *= .5; }
   return s;
 }
 float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f); }
 float ridge(float x) {
   float s = 0., a = .5;
-  for (int i = 0; i < 5; i++) { s += a * (1. - abs(n1(x) * 2. - 1.)); x *= 2.07; a *= .5; }
+  for (int i = 0; i < OCT; i++) { s += a * (1. - abs(n1(x) * 2. - 1.)); x *= 2.07; a *= .5; }
   return s;
 }
 float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
@@ -89,10 +89,11 @@ vec3 sky(vec2 p, bool birds) {
   }
 
   // Nubes: oscuras por arriba, encendidas por el borde que mira al sol.
-  float cd = clouds(p);
+  // En el móvil el reflejo va sin nubes y su luz no se calcula con una segunda muestra: cuesta la mitad.
+  float cd = (LOWQ && refl) ? 0. : clouds(p);
   if (cd > .002) {
     vec2 dir = normalize(uSun.xy - p + vec2(.001));
-    float lit = clamp((cd - clouds(p + dir * 9.)) * 2.4 + .1, 0., 1.);
+    float lit = LOWQ ? .35 + .4 * smoothstep(.2, .9, cd) * (1. - t) : clamp((cd - clouds(p + dir * 9.)) * 2.4 + .1, 0., 1.);
     float prox = exp(-length(sd) / (r * 2.6));
     vec3 dark = mix(mix(k1, k2, .5), k3, .3 * t) * .8;
     vec3 cc = mix(dark, mix(k4, ksun, .65), clamp(lit * .85 + prox * .9, 0., 1.));
@@ -143,7 +144,7 @@ vec3 sea(vec2 p) {
 
   // Olas: varias familias casi paralelas a la orilla, que vienen hacia nosotros.
   vec2 g = vec2(0.);
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < WAVES; i++) {
     float fi = float(i);
     float f = 1.7 * pow(1.62, fi);
     float an = (h11(fi * 7.1) - .5) * .9;
@@ -220,7 +221,9 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
   const ctx = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' })
   if (!ctx) return null
   const gl: WebGL2RenderingContext = ctx
-  const sh = (type: number, src: string) => {
+  const coarse = matchMedia('(pointer: coarse)').matches
+  const low = coarse
+  const sh =(type: number, src: string) => {
     const s = gl.createShader(type)!
     gl.shaderSource(s, src)
     gl.compileShader(s)
@@ -231,7 +234,9 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
   try {
     prog = gl.createProgram()!
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
+    // En el móvil, menos capas de ruido y de olas: se nota poco y cuesta mucho menos.
+    const q = low ? '#define OCT 3\n#define WAVES 4\nconst bool LOWQ = true;\n' : '#define OCT 5\n#define WAVES 6\nconst bool LOWQ = false;\n'
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG.replace('precision highp float;\n', 'precision highp float;\n' + q)))
     gl.linkProgram(prog)
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'link')
   } catch (e) {
@@ -251,8 +256,8 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
     ...Object.fromEntries(NAMES.map((n) => [n, U(n)])),
   } as Record<string, WebGLUniformLocation | null>
 
-  const coarse = matchMedia('(pointer: coarse)').matches
-  const quality = coarse ? 0.55 : 0.8
+  // El cielo es suave: en el móvil se pinta a menos resolución y el navegador lo escala sin que se note.
+  const quality = coarse ? 0.45 : 0.8
   // Colores actuales y hacia dónde van (al cambiar de sabor se funden en algo más de un segundo).
   const cur: Record<string, number[]> = {}
   const want: Record<string, number[]> = {}
@@ -287,6 +292,8 @@ export function startSky(cv: HTMLCanvasElement, host: HTMLElement, calm: boolean
   function frame(now: number) {
     if (dead) return
     raf = requestAnimationFrame(frame)
+    // En el móvil, 30 imágenes por segundo bastan para un agua tranquila.
+    if (coarse && now - last < 30) return
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     // La portada no se pinta mientras el aviso de edad la tapa; la puerta sí.

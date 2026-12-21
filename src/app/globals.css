@@ -173,6 +173,12 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
 }
 .arrow { display: none }
 .info { position: relative; z-index: 2; padding: 4px 20px calc(86px + env(safe-area-inset-bottom)); text-align: center }
+/* Una sombra suave del color de la noche detrás del nombre, el precio y los botones: se leen sobre cualquier reflejo. */
+.info::before {
+  content: ""; position: absolute; z-index: -1; inset: -64px 0 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--deep) 62%, transparent) 30%, color-mix(in srgb, var(--deep) 82%, transparent) 70%);
+}
+.info .swap h2 { text-shadow: 0 2px 4px #0008, 0 4px 26px #000a }
 .info .swap { animation: fade .8s ease both; min-height: 5.4rem; display: flex; flex-direction: column; justify-content: center }
 .info h2 { font-size: clamp(1.45rem, 6.6vw, 2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; text-wrap: balance }
 .info h2.long { font-size: clamp(1.25rem, 5.4vw, 1.7rem) }
@@ -224,6 +230,7 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
   .arrow.prev { left: 4% }
   .arrow.next { right: 4% }
   .info { margin: auto 0 0 max(32px, calc(50% - 568px)); width: min(34vw, 460px); padding: 0 0 clamp(40px, 6svh, 60px); text-align: left }
+  .info::before { inset: -90px -120px -40px calc(-1 * max(32px, calc(50vw - 568px))); background: radial-gradient(closest-side at 38% 58%, color-mix(in srgb, var(--deep) 78%, transparent), color-mix(in srgb, var(--deep) 50%, transparent) 55%, transparent) }
   .info h2 { font-size: clamp(1.9rem, 2.9vw, 2.7rem) }
   .info h2.long { font-size: clamp(1.7rem, 2.5vw, 2.3rem) }
   .info .swap { min-height: 7rem; justify-content: flex-end }
@@ -637,6 +644,14 @@ html:not(.visto):not(.intro-fuera) .gate-box { animation-play-state: paused }
 @keyframes hoja { from { rotate: calc(var(--amp) * -1) } to { rotate: var(--amp) } }
 @keyframes palma { from { rotate: -.7deg } to { rotate: 1.1deg } }
 html.calma .tree :is(.frond, .tree-all) { animation: none }
+.gl > .scene * { animation: none !important }
+/* En el móvil mover cada hoja obliga a repintar miles de trazos en cada imagen: ahí se balancea
+   la palmera entera como una sola capa, que la mueve la tarjeta gráfica sin repintar nada. */
+@media (pointer: coarse) {
+  .tree :is(.frond, .tree-all) { animation: none }
+  .tree { transform-origin: 50% 100%; will-change: transform; animation: palma var(--sway) ease-in-out infinite alternate }
+  html.calma .tree { animation: none }
+}
 .scene.on .shine { animation: brillo 4.5s ease-in-out infinite; transform-origin: 50% 0 }
 @keyframes brillo { 50% { opacity: .32; transform: scaleX(1.08) } }
 .stage .sun { transform: translateY(calc(var(--sc, 0) * 34%)) }

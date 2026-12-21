@@ -28,7 +28,7 @@ function rng(seed: number) {
 export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
   const coarse = matchMedia('(pointer: coarse)').matches
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !coarse, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.25 : 1.6))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1 : 1.6))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
@@ -65,7 +65,7 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
   scene.add(world)
 
   // Las frutas, repartidas por la pantalla a distintas distancias.
-  const N = coarse ? 8 : 13
+  const N = coarse ? 6 : 13
   const rand = rng(7)
   const slots: Slot[] = []
   // Donde van el logo y el nombre, precio y botón del sabor no se pone fruta: el texto se tiene que leer.
@@ -246,7 +246,8 @@ export function startScene(el: HTMLElement, kinds: Kind[], sky: Sky) {
         running = false
         return
       }
-      frame(now)
+      // En el móvil, a 30 imágenes por segundo: la mitad de trabajo y sigue viéndose suave.
+      if (!coarse || now - last > 30) frame(now)
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
