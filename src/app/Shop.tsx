@@ -1,0 +1,320 @@
+'use client'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { useRouter } from 'next/navigation'
+import type { Product } from '@/lib/catalog'
+import type { CouponRule } from '@/lib/discount'
+import { hoursText, type Closure, type Week } from '@/lib/schedule'
+import Checkout, { SentScreen, type Sent } from './Checkout'
+import Stage from './Stage'
+import { AddControl, Pod, Stock, Wordmark } from './parts'
+import { euros, plain, pods, puffs, TASTE_NAMES, tastesOf, tintStyle, type Line, type Point } from './tienda'
+
+const KEY = 'cv-cesta-2'
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** El valor si es el mismo en toda la marca; así se dice una vez arriba y no en cada tarjeta. */
+const shared = <T,>(xs: T[]) => (xs.every((x) => x === xs[0]) ? xs[0] : null)
+
+/** Abre un <dialog> como hoja y lo cierra con animación. */
+function useSheet(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (open) {
+      el.classList.remove('closing')
+      if (!el.open) el.showModal()
+    } else if (el.open) {
+      el.classList.add('closing')
+      const t = setTimeout(() => {
+        el.close()
+        el.classList.remove('closing')
+      }, 240)
+      return () => clearTimeout(t)
+    }
+  }, [open])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const cancel = (e: Event) => (e.preventDefault(), onClose())
+    const click = (e: MouseEvent) => void (e.target === el && onClose())
+    el.addEventListener('cancel', cancel)
+    el.addEventListener('click', click)
+    return () => {
+      el.removeEventListener('cancel', cancel)
+      el.removeEventListener('click', click)
+    }
+  }, [onClose])
+  return ref
+}
+
+export default function Shop({ products, points, phone, week, closures }: { products: Product[]; points: Point[]; phone: string; week: Week; closures: Closure[] }) {
+  const router = useRouter()
+  const [taste, setTaste] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState<Product | null>(null)
+  const [cart, setCart] = useState<Line[]>([])
+  const [cartOpen, setCartOpen] = useState(false)
+  const [sent, setSent] = useState<Sent | null>(null)
+  const [coupon, setCoupon] = useState<CouponRule | null>(null)
+
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
+  const qtyOf = (id: number) => cart.find((l) => l.p === id)?.q ?? 0
+
+  // La cabecera aparece poco a poco al dejar atrás la portada.
+  useEffect(() => {
+    const on = () => {
+      // Espera a que el título grande haya salido, para que no se crucen los dos nombres.
+      const from = (document.querySelector<HTMLElement>('.stage h1')?.offsetHeight ?? 60) - 14
+      document.documentElement.style.setProperty('--head', Math.max(0, Math.min(1, (scrollY - from) / 110)).toFixed(2))
+    }
+    on()
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
+
+  // Al volver a la pestaña se pide el stock otra vez, para no enseñar unidades que ya no hay.
+  useEffect(() => {
+    let last = Date.now()
+    const on = () => {
+      if (document.visibilityState === 'visible' && Date.now() - last > 20_000) {
+        last = Date.now()
+        router.refresh()
+      }
+    }
+    document.addEventListener('visibilitychange', on)
+    return () => document.removeEventListener('visibilitychange', on)
+  }, [router])
+
+  // Cesta guardada en el navegador, ajustada a lo que queda de verdad.
+  useEffect(() => {
+    try {
+      const saved: Line[] = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+      setCart(
+        saved.flatMap((l) => {
+          const p = byId.get(l.p)
+          return p && p.stock > 0 && l.q >= 1 ? [{ p: l.p, q: Math.min(l.q, p.stock) }] : []
+        }),
+      )
+    } catch {}
+  }, [byId])
+  const save = (next: Line[]) => {
+    setCart(next)
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next))
+    } catch {}
+  }
+
+  function change(p: Product, d: number) {
+    const now = qtyOf(p.id)
+    const q = Math.max(0, Math.min(p.stock, now + d))
+    if (q === now) return
+    save(now ? cart.map((l) => (l.p === p.id ? { ...l, q } : l)).filter((l) => l.q) : [...cart, { p: p.id, q }])
+  }
+
+  // Los gustos que de verdad tienen algún sabor a la venta.
+  const tastes = useMemo(() => {
+    const n = new Map<string, number>()
+    for (const p of products) for (const t of tastesOf(p)) n.set(t, (n.get(t) ?? 0) + 1)
+    return TASTE_NAMES.filter((t) => n.has(t)).map((t) => [t, n.get(t)!] as const)
+  }, [products])
+
+  // Una sección por marca, en el orden del panel.
+  const brands = useMemo(() => {
+    const words = plain(query).split(/\s+/).filter(Boolean)
+    const groups = new Map<string, Product[]>()
+    for (const p of products) {
+      if (taste && !tastesOf(p).includes(taste)) continue
+      const hay = plain(`${p.brand} ${p.name} ${p.description}`)
+      if (words.every((w) => hay.includes(w))) groups.set(p.brand, [...(groups.get(p.brand) ?? []), p])
+    }
+    return [...groups]
+  }, [products, query, taste])
+
+  // Al filtrar, las tarjetas que quedan se recolocan a la vista.
+  function pickTaste(t: string | null) {
+    if (!document.startViewTransition || calm()) return setTaste(t)
+    document.startViewTransition(() => flushSync(() => setTaste(t)))
+  }
+
+  // En la entrada, primero lo que se puede comprar.
+  const onStage = useMemo(() => {
+    const inStock = products.filter((p) => p.stock > 0)
+    return inStock.length ? inStock : products
+  }, [products])
+
+  const count = cart.reduce((s, l) => s + l.q, 0)
+  const total = cart.reduce((s, l) => s + (byId.get(l.p)?.priceCents ?? 0) * l.q, 0)
+  const closeProduct = useCallback(() => setOpen(null), [])
+  const closeCart = useCallback(() => (setCartOpen(false), setTimeout(() => setSent(null), 260), undefined), [])
+  const productRef = useSheet(!!open, closeProduct)
+  const cartRef = useSheet(cartOpen, closeCart)
+  const shown = open ? byId.get(open.id) ?? open : null
+
+  return (
+    <>
+      <header className="top">
+        <div className="wrap">
+          <a className="brandmark" href="#" aria-label="Costa Vapers, volver arriba" onClick={(e) => (e.preventDefault(), scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }))}>
+            <Wordmark inline />
+          </a>
+          <button className="cart-btn" onClick={() => setCartOpen(true)} aria-label={`Cesta, ${pods(count)}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 7h12l-1 13H7L6 7Z" />
+              <path d="M9 7a3 3 0 0 1 6 0" />
+            </svg>
+            {count > 0 && <span className="badge" key={count}>{count}</span>}
+          </button>
+          <img className="logo" src="/logo.webp" alt="Costa Vapers" width={58} height={58} />
+        </div>
+      </header>
+
+      <Stage products={onStage} qtyOf={qtyOf} change={change} busy={count > 0} />
+
+      <main>
+        <div className="wrap" id="sabores">
+        {tastes.length > 1 && (
+          <section className="tastes" aria-label="Filtrar por gusto">
+            <h2>¿Qué te apetece hoy?</h2>
+            <p>Toca + en todos los que quieras.</p>
+            <div>
+              <button aria-pressed={!taste} onClick={() => pickTaste(null)}>Todos <small>{products.length}</small></button>
+              {tastes.map(([t, n]) => (
+                <button key={t} aria-pressed={taste === t} onClick={() => pickTaste(taste === t ? null : t)}>{t} <small>{n}</small></button>
+              ))}
+            </div>
+          </section>
+        )}
+        {products.length > 12 && (
+          <input className="search" type="search" placeholder="Buscar sabor: fresa, mango, limón…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar sabor" />
+        )}
+
+        {brands.map(([brand, items], b) => {
+          const samePuffs = shared(products.filter((p) => p.brand === brand).map((p) => p.puffs))
+          return (
+            <section className="brand" key={brand}>
+              <div className="head">
+                <h2>{brand}</h2>
+                {samePuffs ? <p>{puffs(samePuffs)} cada uno</p> : null}
+              </div>
+              <div className="grid">
+                {items.map((p, i) => (
+                  <article key={p.id} className={`card${p.stock <= 0 ? ' out' : ''}${qtyOf(p.id) ? ' in' : ''}`} style={{ ...tintStyle(p), viewTransitionName: `pod-${p.id}` }}>
+                    <button className="shot" onClick={() => setOpen(p)} aria-label={`Ver ${p.name} en grande`}>
+                      <i className="disc" />
+                      <Pod p={p} eager={b === 0 && i < 4} />
+                      <Stock n={p.stock} />
+                    </button>
+                    <AddControl p={p} q={qtyOf(p.id)} change={change} mini />
+                    <div className="body">
+                      <h3>{p.name}</h3>
+                      <p>{p.description}{!samePuffs && p.puffs ? ` ${puffs(p.puffs)}` : ''}</p>
+                      <span className="price">{euros(p.priceCents)}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )
+        })}
+        {!brands.length && <p className="empty">{products.length ? 'No hay ningún sabor así. Prueba con otro gusto.' : 'Muy pronto habrá sabores aquí.'}</p>}
+
+        <section className="how">
+          <h2>Cómo recogerlo</h2>
+          <ol>
+            <li><b>Llena la cesta</b>Toca + en todos los sabores que quieras.</li>
+            <li><b>Di dónde y cuándo</b>{hoursText(week)}</li>
+            <li><b>Envíanos el WhatsApp</b>Sale ya escrito. Pagas al recogerlo.</li>
+          </ol>
+          {points.length > 0 && (
+            <ul>
+              {points.map((p) => (
+                <li key={p.id}>
+                  <b>{p.name}</b>
+                  {p.address && (
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`} target="_blank" rel="noopener noreferrer">
+                      {p.address}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        </div>
+      </main>
+
+      {/* Siempre a mano en cuanto hay algo en la cesta */}
+      <button className={`bar${count && !cartOpen ? ' on' : ''}`} onClick={() => setCartOpen(true)} tabIndex={count ? 0 : -1} aria-hidden={!count}>
+        <span className="stack">
+          {cart.slice(-3).map((l) => {
+            const p = byId.get(l.p)
+            return p ? <span className="thumb" key={l.p} style={tintStyle(p)}><Pod p={p} eager /></span> : null
+          })}
+        </span>
+        <span className="sum"><b>{euros(total)}</b><small>{pods(count)}</small></span>
+        <span className="go">Hacer pedido</span>
+      </button>
+
+      {/* Un sabor en grande */}
+      <dialog ref={productRef} aria-label={shown?.name}>
+        {shown && (
+          <div className="sheet" style={tintStyle(shown)}>
+            <button className="x over" onClick={closeProduct} aria-label="Cerrar">×</button>
+            <div className="big-pod"><i className="disc" /><Pod p={shown} eager alt={`${shown.brand} ${shown.name}`} /></div>
+            <div className="sheet-body">
+              <h2>{shown.name}</h2>
+              {shown.description && <p className="desc">{shown.description}</p>}
+              <p className="facts"><span>{shown.brand}</span>{shown.puffs ? <span>{puffs(shown.puffs)}</span> : null}<Stock n={shown.stock} /></p>
+            </div>
+            <div className="sheet-foot buy">
+              <span className="price">{euros(shown.priceCents)}</span>
+              <AddControl p={shown} q={qtyOf(shown.id)} change={change} big />
+            </div>
+          </div>
+        )}
+      </dialog>
+
+      {/* Cesta y pedido */}
+      <dialog ref={cartRef} aria-label="Tu pedido">
+        <div className="sheet">
+          {sent ? (
+            <SentScreen sent={sent} onClose={closeCart} />
+          ) : cart.length ? (
+            cartOpen && (
+              <Checkout
+                cart={cart}
+                byId={byId}
+                points={points}
+                week={week}
+                closures={closures}
+                phone={phone}
+                coupon={coupon}
+                setCoupon={setCoupon}
+                change={change}
+                remove={(id) => save(cart.filter((l) => l.p !== id))}
+                clear={() => save([])}
+                onStale={() => router.refresh()}
+                onClose={closeCart}
+                onSent={(s) => {
+                  setSent(s)
+                  save([])
+                  setCoupon(null)
+                }}
+              />
+            )
+          ) : (
+            <>
+              <div className="sheet-head">
+                <h2>Tu cesta está vacía</h2>
+                <button className="x" onClick={closeCart} aria-label="Cerrar">×</button>
+              </div>
+              <div className="sheet-body"><p className="lead">Añade un sabor y aparecerá aquí.</p></div>
+              <div className="sheet-foot"><button className="btn" onClick={closeCart}>Ver sabores</button></div>
+            </>
+          )}
+        </div>
+      </dialog>
+    </>
+  )
+}
