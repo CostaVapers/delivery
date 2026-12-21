@@ -4,7 +4,7 @@ import '@fontsource-variable/manrope'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Costa Vapers · Tienda de vapers',
+  title: 'CostaVapers',
   description: 'Tienda independiente de vapers: catálogo por marcas y sabores.',
 }
 

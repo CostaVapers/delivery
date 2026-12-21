@@ -258,24 +258,34 @@ export default function Shop({ products, points, phone, week, closures }: { prod
             <li><b>Di dónde y cuándo</b>{hoursText(week)}</li>
             <li><b>Envíanos el WhatsApp</b>Sale ya escrito. Pagas al recogerlo.</li>
           </ol>
-          {points.length > 0 && (
-            <ul>
-              {points.map((p) => (
-                <li key={p.id}>
-                  <b>{p.name}</b>
-                  {p.address && (
-                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`} target="_blank" rel="noopener noreferrer">
-                      {p.address}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
-        <p className="legal">Costa Vapers es una tienda independiente. Las marcas que vendemos pertenecen a sus dueños; no somos distribuidor oficial de ninguna.</p>
         </div>
       </main>
+
+      <footer className="foot">
+        <div className="wrap">
+          <div className="foot-top">
+            <div>
+              <img src="/titulo.webp" alt="CostaVapers" width={900} height={472} loading="lazy" draggable={false} />
+              <p>Vapers desechables en la Costa Tropical. Pides por WhatsApp y lo recoges en mano.</p>
+            </div>
+            <a className="insta" href="https://www.instagram.com/costa.vapers/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4.2" />
+                <circle cx="17.4" cy="6.6" r="1.1" className="dot" />
+              </svg>
+              <span><small>Síguenos en Instagram</small>@costa.vapers</span>
+            </a>
+          </div>
+          <ul className="notices">
+            <li><b>+18</b>Venta solo a mayores de 18 años. Prohibida la venta a menores.</li>
+            <li><b>!</b>La nicotina es una sustancia muy adictiva. No se recomienda a no fumadores, embarazadas ni personas con problemas de salud.</li>
+            <li><b>®</b>Tienda independiente: las marcas que vendemos pertenecen a sus dueños y no somos distribuidor oficial de ninguna.</li>
+          </ul>
+          <p className="copy">© {new Date().getFullYear()} CostaVapers</p>
+        </div>
+      </footer>
 
       {/* Siempre a mano en cuanto hay algo en la cesta */}
       <button className={`bar${count && !cartOpen ? ' on' : ''}`} onClick={() => setCartOpen(true)} tabIndex={count ? 0 : -1} aria-hidden={!count}>
