@@ -199,11 +199,12 @@ html:is(.adulto, .entrando) .down { animation: fade .9s ease 1.5s both }
 @media (min-width: 900px) {
   .stage { --h: 52%; --x: 68%; min-height: max(660px, min(100svh, 940px)) }
   .stage h1 { position: absolute; left: max(20px, calc(50% - 590px)); top: 0; padding: 22px 0 0 }
-  .titulo { width: clamp(300px, 28vw, 460px) }
-  /* En el ordenador la cesta baja un poco y se va al borde derecho de la pantalla. */
-  .top .wrap { height: 132px }
-  .top::before { height: 168px }
-  .cart-btn { margin-right: min(0px, calc((1200px - 100vw) / 2 + 8px)) }
+  .titulo { width: var(--logo-w) }
+  /* En el ordenador la cesta va a la altura del centro del logo, y al bajar por la página sube a la barra. */
+  :root { --logo-w: clamp(300px, 28vw, 460px); --logo-mid: calc(22px + var(--logo-w) * .2622) }
+  .top .wrap { height: calc(76px + (var(--logo-mid) * 2 - 76px) * (1 - var(--head, 0))) }
+  .top::before { height: 124px }
+  .cart-btn { margin-right: min(26px, calc((1200px - 100vw) / 2 + 58px)) }
   .down { font-size: 1rem }
   .sun { width: min(42vw, 66svh, 560px); translate: -50% -66% }
   .palm.a { left: -150px; bottom: calc(100% - var(--h) - 5%); height: 58% }
