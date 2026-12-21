@@ -7,6 +7,9 @@ import type { CouponRule } from '@/lib/discount'
 import { hoursText, type Closure, type Week } from '@/lib/schedule'
 import Checkout, { SentScreen, type Sent } from './Checkout'
 import Stage from './Stage'
+import { flyToCart } from './fx/fly'
+import { toTop } from './fx/Motion'
+import Words from './fx/Words'
 import { AddControl, Pod, Stock } from './parts'
 import { euros, plain, pods, puffs, TASTE_NAMES, tastesOf, tintStyle, type Line, type Point } from './tienda'
 
@@ -105,10 +108,11 @@ export default function Shop({ products, points, phone, week, closures }: { prod
     } catch {}
   }
 
-  function change(p: Product, d: number) {
+  function change(p: Product, d: number, from?: Element) {
     const now = qtyOf(p.id)
     const q = Math.max(0, Math.min(p.stock, now + d))
     if (q === now) return
+    if (d > 0) flyToCart(from)
     save(now ? cart.map((l) => (l.p === p.id ? { ...l, q } : l)).filter((l) => l.q) : [...cart, { p: p.id, q }])
   }
 
@@ -155,7 +159,7 @@ export default function Shop({ products, points, phone, week, closures }: { prod
     <>
       <header className="top">
         <div className="wrap">
-          <a className="brandmark" href="#" aria-label="Costa Vapers, volver arriba" onClick={(e) => (e.preventDefault(), scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }))}>
+          <a className="brandmark" href="#" aria-label="Costa Vapers, volver arriba" onClick={(e) => (e.preventDefault(), toTop())}>
             <img src="/titulo.webp" alt="" width={900} height={472} draggable={false} />
           </a>
           <button className={`cart-btn${count ? ' full' : ''}`} onClick={() => setCartOpen(true)} aria-label={count ? `Ver la cesta: ${pods(count)}, ${euros(total)}` : 'Ver la cesta, está vacía'}>
@@ -176,9 +180,9 @@ export default function Shop({ products, points, phone, week, closures }: { prod
         <div className="wrap" id="sabores">
         {tastes.length > 1 && (
           <section className="tastes" aria-label="Filtrar por gusto">
-            <h2>¿Qué te apetece hoy?</h2>
-            <p>Toca + en todos los que quieras.</p>
-            <div>
+            <h2 data-reveal><Words text="¿Qué te apetece hoy?" /></h2>
+            <p data-reveal>Toca + en todos los que quieras.</p>
+            <div data-reveal>
               <button aria-pressed={!taste} onClick={() => pickTaste(null)}>Todos <small>{products.length}</small></button>
               {tastes.map(([t, n]) => (
                 <button key={t} aria-pressed={taste === t} onClick={() => pickTaste(taste === t ? null : t)}>{t} <small>{n}</small></button>
@@ -194,13 +198,13 @@ export default function Shop({ products, points, phone, week, closures }: { prod
           const samePuffs = shared(products.filter((p) => p.brand === brand).map((p) => p.puffs))
           return (
             <section className="brand" key={brand}>
-              <div className="head">
-                <h2>{brand}</h2>
+              <div className="head" data-reveal>
+                <h2><Words text={brand} /></h2>
                 {samePuffs ? <p>{puffs(samePuffs)} cada uno</p> : null}
               </div>
               <div className="grid">
                 {items.map((p, i) => (
-                  <article key={p.id} className={`card${p.stock <= 0 ? ' out' : ''}${qtyOf(p.id) ? ' in' : ''}`} style={{ ...tintStyle(p), viewTransitionName: `pod-${p.id}` }}>
+                  <article key={p.id} data-reveal className={`card${p.stock <= 0 ? ' out' : ''}${qtyOf(p.id) ? ' in' : ''}`} style={{ ...tintStyle(p), viewTransitionName: `pod-${p.id}`, ['--d' as string]: i % 4 }}>
                     <button className="shot" onClick={() => setOpen(p)} aria-label={`Ver ${p.name} en grande`}>
                       <i className="disc" />
                       <Pod p={p} eager={b === 0 && i < 4} />
@@ -221,8 +225,8 @@ export default function Shop({ products, points, phone, week, closures }: { prod
         {!brands.length && <p className="empty">{products.length ? 'No hay ningún sabor así. Prueba con otro gusto.' : 'Muy pronto habrá sabores aquí.'}</p>}
 
         <section className="how">
-          <h2>Cómo recogerlo</h2>
-          <ol>
+          <h2 data-reveal><Words text="Cómo recogerlo" /></h2>
+          <ol data-reveal>
             <li><b>Llena la cesta</b>Toca + en todos los sabores que quieras.</li>
             <li><b>Di dónde y cuándo</b>{hoursText(week)}</li>
             <li><b>Envíanos el WhatsApp</b>Sale ya escrito. Pagas al recogerlo.</li>

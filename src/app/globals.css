@@ -526,6 +526,126 @@ html:not(.adulto) body:has(.gate) { overflow: hidden }
   @keyframes brilla { 0%, 100% { opacity: .35 } 45% { opacity: 1 } }
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   Movimiento y 3D. Todo lo de aquí se apaga con las animaciones del sistema apagadas.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── Scroll con inercia (Lenis, solo con ratón) ── */
+html.lenis, html.lenis body { height: auto }
+.lenis-smooth { scroll-behavior: auto !important }
+.lenis-stopped { overflow: hidden }
+
+/* ── Entrada: el sol sale del mar mientras carga ── */
+.intro {
+  --p: 0; position: fixed; inset: 0; z-index: 200; overflow: hidden; background: #0b0820; color: var(--ink);
+  clip-path: inset(0 0 0 0); transition: clip-path .9s cubic-bezier(.7, 0, .2, 1) .2s;
+  /* Si algo falla, no se queda tapando la tienda. */
+  animation: intro-fin .3s 7s both;
+}
+@keyframes intro-fin { to { opacity: 0; visibility: hidden } }
+html.visto .intro { display: none }
+.intro.done { clip-path: inset(0 0 100% 0) }
+.intro-sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #0b0820, color-mix(in oklab, #c22f6b calc(var(--p) * 90%), #0b0820) 48%, color-mix(in oklab, #ffb05a calc(var(--p) * 100%), #1a0f3a) 62%);
+}
+.intro-sun {
+  position: absolute; left: 50%; top: 62%; width: min(56vw, 38svh); aspect-ratio: 1; border-radius: 50%;
+  translate: -50% calc(10% - var(--p) * 80%); background: linear-gradient(180deg, #fff3c4 30%, #ffc861);
+  box-shadow: 0 0 0 22px #fff1b81f, 0 0 0 52px #fff1b812, 0 0 140px 40px #ff744366;
+}
+.intro-sea {
+  position: absolute; inset: 62% 0 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 14px, color-mix(in srgb, #fff1b8 calc(var(--p) * 22%), transparent) 14px 16px),
+    linear-gradient(180deg, #3b1757, #0b0820 75%);
+}
+.intro-name { position: absolute; left: clamp(20px, 5vw, 56px); top: clamp(22px, 5vw, 48px); margin: 0; font: 800 clamp(1.1rem, 3vw, 1.6rem)/1 var(--display); letter-spacing: -.03em }
+.intro-num {
+  position: absolute; left: clamp(14px, 4vw, 48px); bottom: clamp(6px, 3vw, 28px); font: 800 clamp(4.6rem, 19vw, 13rem)/.8 var(--display);
+  letter-spacing: -.06em; font-variant-numeric: tabular-nums; transition: transform .6s var(--ease), opacity .4s ease;
+}
+.intro-bar { position: absolute; right: clamp(20px, 5vw, 56px); bottom: clamp(26px, 4vw, 48px); width: min(30vw, 220px); height: 4px; border-radius: 2px; background: #ffffff22; overflow: hidden }
+.intro-bar i { display: block; height: 100%; background: var(--sun); transform-origin: left; transform: scaleX(var(--p)) }
+.intro.done .intro-num, .intro.done .intro-name, .intro.done .intro-bar { transform: translateY(-24px); opacity: 0; transition: transform .6s var(--ease), opacity .4s ease }
+/* El aviso de edad espera a que suba la cortina para aparecer. */
+html:not(.visto):not(.intro-fuera) .gate-box { animation-play-state: paused }
+
+/* ── Atardecer vivo: nubes a la deriva, olas, reflejo y el sol que baja con el scroll ── */
+.scene.on .clouds { animation: deriva 70s ease-in-out infinite alternate }
+@keyframes deriva { to { transform: translateX(-7%) } }
+.waves {
+  left: 0; top: calc(var(--h) + 1%); width: 200%; height: 26%; fill: none; stroke: var(--ksun); stroke-width: 1.4; opacity: .2;
+  -webkit-mask: linear-gradient(#000 10%, #0000); mask: linear-gradient(#000 10%, #0000);
+}
+.waves path { vector-effect: non-scaling-stroke }
+.scene.on .waves { animation: olas 16s linear infinite }
+@keyframes olas { to { transform: translateX(-50%) } }
+.scene.on .shine { animation: brillo 4.5s ease-in-out infinite; transform-origin: 50% 0 }
+@keyframes brillo { 50% { opacity: .32; transform: scaleX(1.08) } }
+.stage .sun { transform: translateY(calc(var(--sc, 0) * 34%)) }
+/* Las olas miden el doble de ancho para poder correr: que eso no deje desplazar la portada de lado. */
+.stage, .gate, .scene { overflow: clip }
+.stage .scene::after { content: ""; position: absolute; inset: 0; background: var(--deep); opacity: calc(var(--sc, 0) * .55); pointer-events: none }
+
+/* ── Frutas 3D ── */
+.fruits { position: absolute; inset: 0; z-index: 0; pointer-events: none }
+.fruits canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease }
+.fruits canvas.on { opacity: 1 }
+.info :is(h2, p, .facts) { text-shadow: 0 2px 16px #0007 }
+
+/* ── El pod del centro flota y se inclina hacia el ratón ── */
+@property --bob { syntax: '<number>'; inherits: true; initial-value: 0 }
+.pod[data-o="0"] { animation: flota 5.5s ease-in-out infinite }
+@keyframes flota { 0%, 100% { --bob: 0 } 50% { --bob: 1 } }
+.pod[data-o="0"] .pod-img, .pod[data-o="0"] .mirror {
+  transform: translateY(calc(var(--bob, 0) * -12px)) perspective(1000px) rotateY(calc(var(--tx, 0) * 16deg)) rotateX(calc(var(--ty, 0) * 8deg));
+}
+.pod[data-o="0"] .pod-img { filter: drop-shadow(calc(var(--tx, 0) * -14px) 18px 26px #0006) }
+
+/* ── Textos que suben palabra a palabra ── */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em }
+.w > span { display: inline-block }
+.info .swap h2 .w > span { animation: palabra .85s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .05s) }
+@keyframes palabra { from { transform: translateY(108%) } }
+html.fx [data-reveal] .w > span { transform: translateY(108%); transition: transform .95s var(--ease) calc(var(--i) * 70ms) }
+html.fx [data-reveal][data-shown] .w > span { transform: none }
+
+/* ── Bloques que aparecen al llegar a ellos ── */
+html.fx [data-reveal]:not(h2, .card) { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s var(--ease) }
+html.fx [data-reveal][data-shown]:not(h2, .card) { opacity: 1; transform: none }
+html.fx .card[data-reveal]:not([data-shown]) { opacity: 0 }
+html.fx .card[data-shown] { animation: tarjeta .85s var(--ease) both; animation-delay: calc(var(--d, 0) * 90ms) }
+@keyframes tarjeta { from { opacity: 0; transform: translateY(40px) scale(.96) } }
+
+/* ── Tarjetas en 3D: se inclinan bajo el ratón, brillan con el color de su fruta ── */
+.card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out, box-shadow .35s ease }
+.shot .pod-img { transition: transform .5s var(--ease) }
+.shot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), #ffffff66, transparent 55%); mix-blend-mode: soft-light;
+}
+@media (pointer: fine) {
+  .card:hover .shot::after { opacity: 1 }
+  .card:not(.out):hover .shot .pod-img { transform: translateY(-6px) scale(1.05) }
+  .card:not(.out, .in):hover { box-shadow: 0 0 0 2px var(--k4), 0 24px 50px -18px color-mix(in srgb, var(--tint) 75%, transparent) }
+  .card.in:hover { box-shadow: 0 0 0 3px var(--gold), 0 24px 50px -18px color-mix(in srgb, var(--tint) 75%, transparent) }
+}
+@media (pointer: coarse) {
+  .card:active { transform: scale(.985) }
+  .card:active .shot::after { opacity: .7 }
+}
+
+/* ── El sabor vuela a la cesta ── */
+.flying { position: fixed; z-index: 90; margin: 0; pointer-events: none; object-fit: contain; filter: drop-shadow(0 12px 22px #0008); will-change: transform }
+.flying svg { width: 100%; height: 100% }
+.cart-btn.bump { animation: salto .55s var(--ease) }
+@keyframes salto { 30% { transform: scale(1.14) rotate(-4deg) } 60% { transform: scale(.95) rotate(2deg) } }
+
+html.calma .intro { display: none }
+html.calma :is(.scene.on .clouds, .scene.on .waves, .scene.on .shine, .pod[data-o="0"], .info .swap h2 .w > span) { animation: none }
+html.calma .card { transform: none }
+
 /* ── Panel ── */
 .pic { aspect-ratio: 1; position: relative; overflow: hidden; background: linear-gradient(180deg, #271e52, #3b1757) }
 .pic img { width: 100%; height: 100%; object-fit: cover }

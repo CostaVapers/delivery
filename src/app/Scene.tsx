@@ -1,4 +1,7 @@
-/** Un paisaje de la Costa Tropical. En la tienda hay uno por sabor y se funden, sin nada que se mueva. */
+/**
+ * Un paisaje de la Costa Tropical. En la tienda hay uno por sabor y se funden.
+ * Está vivo pero tranquilo: las nubes van a la deriva, el reflejo brilla, las olas pasan y el sol baja con el scroll.
+ */
 export function Scene({ sky, on }: { sky: React.CSSProperties; on: boolean }) {
   return (
     <div className={`scene${on ? ' on' : ''}`} style={sky}>
@@ -11,6 +14,10 @@ export function Scene({ sky, on }: { sky: React.CSSProperties; on: boolean }) {
         <path className="near" d="M0 160v-42l96-26 84 30 70-12 110 40h410l90-30 96 12 84-40 80 26 80-20v62Z" />
       </svg>
       <i className="sea" />
+      <svg className="waves" viewBox="0 0 800 120" preserveAspectRatio="none">
+        {/* Cada línea se repite cada 400 de ancho: al moverse media vuelta, encaja sin salto. */}
+        <path d="M0 20q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0M0 58q40-9 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0M0 100q100-10 200 0t200 0 200 0 200 0" />
+      </svg>
       <svg className="shine" viewBox="0 0 400 200" preserveAspectRatio="none">
         <path d="M30 8q170-12 340 0q-170 12-340 0M74 30q126-10 252 0q-126 10-252 0M52 54q148-11 296 0q-148 11-296 0M104 78q96-9 192 0q-96 9-192 0M84 102q116-9 232 0q-116 9-232 0M132 126q68-7 136 0q-68 7-136 0M112 150q88-7 176 0q-88 7-176 0M152 174q48-6 96 0q-48 6-96 0" />
       </svg>

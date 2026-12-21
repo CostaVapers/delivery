@@ -15,13 +15,13 @@ export function Stock({ n }: { n: number }) {
 }
 
 /** Un solo control para toda la web: primero «Añadir» y, en cuanto hay uno, menos y más. */
-export function AddControl({ p, q, change, big, mini }: { p: Product; q: number; change: (p: Product, d: number) => void; big?: boolean; mini?: boolean }) {
+export function AddControl({ p, q, change, big, mini }: { p: Product; q: number; change: (p: Product, d: number, from?: Element) => void; big?: boolean; mini?: boolean }) {
   const cls = `add${big ? ' big' : ''}${mini ? ' mini' : ''}`
   if (p.stock <= 0 && mini) return null
   if (p.stock <= 0) return <button className={cls} disabled>Agotado</button>
   if (!q)
     return (
-      <button className={cls} onClick={() => change(p, 1)} aria-label={`Añadir ${p.name} a la cesta`}>
+      <button className={cls} onClick={(e) => change(p, 1, e.currentTarget)} aria-label={`Añadir ${p.name} a la cesta`}>
         {mini ? '+' : 'Añadir'}
       </button>
     )
@@ -29,7 +29,7 @@ export function AddControl({ p, q, change, big, mini }: { p: Product; q: number;
     <div className={`${cls} on`} role="group" aria-label={`Cantidad de ${p.name}`}>
       <button onClick={() => change(p, -1)} aria-label={`Quitar un ${p.name}`}>−</button>
       <span aria-live="polite">{q}</span>
-      <button onClick={() => change(p, 1)} disabled={q >= p.stock} aria-label={`Añadir otro ${p.name}`}>+</button>
+      <button onClick={(e) => change(p, 1, e.currentTarget)} disabled={q >= p.stock} aria-label={`Añadir otro ${p.name}`}>+</button>
     </div>
   )
 }

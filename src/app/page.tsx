@@ -3,6 +3,8 @@ import { listPoints, listProducts } from '@/lib/catalog'
 import { getSetting } from '@/lib/settings'
 import AgeGate from './AgeGate'
 import Shop from './Shop'
+import Motion from './fx/Motion'
+import Preloader from './fx/Preloader'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,6 +12,8 @@ export default async function Home() {
   const [products, points, phone, week, closures] = await Promise.all([listProducts(), listPoints(), getSetting('whatsapp'), getWeek(), listClosures()])
   return (
     <>
+      <Preloader />
+      <Motion />
       <AgeGate />
       <Shop
         products={products}

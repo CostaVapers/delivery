@@ -1,12 +1,49 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Product } from '@/lib/catalog'
 import { deepOf, euros, puffs, tintStyle } from './tienda'
 import { AddControl, Pod, Stock } from './parts'
 import { Palms, Scene } from './Scene'
+import Fruits3D from './fx/Fruits3D'
+import { kindsOf } from './fx/kinds'
+import Words from './fx/Words'
+import { isCalm } from './fx/calm'
+
+/** El pod del centro se inclina hacia el ratón, suavemente, y vuelve a su sitio al irse. */
+function useTilt(stage: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = stage.current
+    if (!el || !matchMedia('(pointer: fine)').matches || isCalm()) return
+    const want = { x: 0, y: 0 }
+    const now = { x: 0, y: 0 }
+    let raf = 0
+    const step = () => {
+      now.x += (want.x - now.x) * 0.08
+      now.y += (want.y - now.y) * 0.08
+      el.style.setProperty('--tx', now.x.toFixed(3))
+      el.style.setProperty('--ty', now.y.toFixed(3))
+      raf = Math.abs(want.x - now.x) + Math.abs(want.y - now.y) > 0.002 ? requestAnimationFrame(step) : 0
+    }
+    const kick = () => raf || (raf = requestAnimationFrame(step))
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      want.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1))
+      want.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))
+      kick()
+    }
+    const leave = () => ((want.x = 0), (want.y = 0), kick())
+    el.addEventListener('pointermove', move, { passive: true })
+    el.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerleave', leave)
+    }
+  }, [stage])
+}
 
 /** La entrada: un pod grande frente al mar, y cada sabor con su propia puesta de sol. */
-export default function Stage({ products, qtyOf, change, busy }: { products: Product[]; qtyOf: (id: number) => number; change: (p: Product, d: number) => void; busy: boolean }) {
+export default function Stage({ products, qtyOf, change, busy }: { products: Product[]; qtyOf: (id: number) => number; change: (p: Product, d: number, from?: Element) => void; busy: boolean }) {
   const n = products.length
   const [at, setAt] = useState(0)
   const active = n ? Math.min(at, n - 1) : 0
@@ -35,6 +72,10 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
 
   // El resto de la página toma el tono oscuro del paisaje que se está viendo.
   const deep = p ? deepOf(p) : null
+  useTilt(stage)
+  const kinds = useMemo(() => kindsOf(p), [p])
+  const skyVars = p ? (tintStyle(p) as Record<string, string>) : null
+  const sky = { k2: skyVars?.['--k2'] ?? '#c22f6b', ksun: skyVars?.['--ksun'] ?? '#fff1b8', deep: skyVars?.['--deep'] ?? '#210e38' }
   useEffect(() => {
     if (!deep) return
     document.documentElement.style.setProperty('--deep', deep)
@@ -57,6 +98,7 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
         {products.map((x, i) => <Scene key={x.id} sky={tintStyle(x)} on={i === active} />)}
         <Palms />
       </div>
+      <Fruits3D kinds={kinds} sky={sky} />
 
       <h1><img className="titulo" src="/titulo.webp" alt="Costa Vapers" width={900} height={472} fetchPriority="high" draggable={false} /></h1>
 
@@ -66,7 +108,8 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
         onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY, done: false })}
         onPointerMove={(e) => {
           const s = swipe.current
-          if (!s || s.done) return
+          // Con ratón solo es deslizar si el botón sigue pulsado; si no, al moverlo tras un clic cambiaba de sabor.
+          if (!s || s.done || (e.pointerType === 'mouse' && !e.buttons)) return
           const dx = e.clientX - s.x
           if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.3) {
             s.done = true
@@ -103,7 +146,7 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
 
       <div className="info" style={tintStyle(p)}>
         <div className="swap" key={p.id} aria-live="polite">
-          <h2 className={p.name.length > 18 ? 'long' : ''}>{p.name}</h2>
+          <h2 className={p.name.length > 18 ? 'long' : ''}><Words text={p.name} /></h2>
           <p>{p.description || `${p.brand}${p.puffs ? `, ${puffs(p.puffs)}` : ''}`}</p>
         </div>
         <div className="facts">
