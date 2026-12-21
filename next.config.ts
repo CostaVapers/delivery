@@ -7,6 +7,17 @@ const config: NextConfig = {
     // Las fotos llegan ya reducidas desde el navegador; esto es solo un tope.
     serverActions: { bodySizeLimit: '4mb' },
   },
+  // La primera dirección que dio Vercel lleva siempre a la buena, a la misma página.
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'delivery-opal-rho.vercel.app' }],
+        destination: 'https://costavapers.vercel.app/:path*',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {
