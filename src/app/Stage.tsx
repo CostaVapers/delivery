@@ -58,7 +58,7 @@ export default function Stage({ products, qtyOf, change, busy }: { products: Pro
         <Palms />
       </div>
 
-      <h1><img className="titulo" src="/titulo.webp" alt="Costa Vapers" width={900} height={428} fetchPriority="high" draggable={false} /></h1>
+      <h1><img className="titulo" src="/titulo.webp" alt="Costa Vapers" width={900} height={472} fetchPriority="high" draggable={false} /></h1>
 
       <div
         className="carousel"
